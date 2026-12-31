@@ -39,6 +39,11 @@ struct SkillInstallWizard: View {
         _json = State(initialValue: request.json)
         _phase = State(initialValue: request.catalogBatch != nil ? .batchReview : request.chooseSource ? .source : .editing)
         _visual = State(initialValue: request.visual)
+        if let editor = request.editor, editor != .local {
+            _moduleEditing = State(initialValue: editor == .module)
+            _folderMode = State(initialValue: editor == .githubFolder)
+            _phase = State(initialValue: editor == .module ? .editing : .link)
+        }
     }
 
     var body: some View {
@@ -67,6 +72,9 @@ struct SkillInstallWizard: View {
                 }
                 showBatch(SkillImportEntry.withoutDuplicates(items))
             }
+        }
+        .task {
+            if request.editor == .local { filePicker = true }
         }
         .onDisappear { importTask?.cancel() }
         .fileImporter(isPresented: $filePicker, allowedContentTypes: [.json], allowsMultipleSelection: true) { result in
@@ -122,7 +130,7 @@ struct SkillInstallWizard: View {
                 sourceOption("Eigenen Skill erstellen", detail: "Schritt für Schritt, ohne Code", icon: "square.and.pencil") {
                     openEditor(text: "", visual: true)
                 }
-                sourceOption("Natives Modul konfigurieren", detail: "Speedtest oder Stoppuhr ohne Code", icon: "slider.horizontal.3") {
+                sourceOption("Natives Modul konfigurieren", detail: "Funktion und Voreinstellungen wählen", icon: "slider.horizontal.3") {
                     moduleEditing = true; batchMode = false; changePhase(.editing)
                 }
                 sourceOption("Von GitHub importieren", detail: "Einzelne öffentliche JSON-Datei", icon: "link") {
@@ -475,7 +483,10 @@ private struct SkillInstallReview: View {
             if let module = skill.module {
                 Section("Natives Modul") {
                     LabeledContent("Funktion", value: module.kind.title)
-                    Label(module.kind.disclosure, systemImage: module.kind == .speedTest ? "network" : "iphone")
+                    if let setting = module.kind.info.setting {
+                        LabeledContent(setting, value: String(module.value))
+                    }
+                    Label(module.kind.disclosure, systemImage: module.kind.info.icon)
                         .foregroundStyle(.secondary)
                 }
             } else {
@@ -508,16 +519,18 @@ private struct ModuleSkillDraft {
     var profile: SpeedProfile = .quick
     var upload = true
     var lapLimit = 30
+    var parameter = 0
 
     func spec() throws -> SkillSpec {
         let module = kind == .speedTest
             ? SkillModule(kind: kind, profile: profile, upload: upload)
-            : SkillModule(kind: kind, lapLimit: lapLimit)
-        let defaultSummary = kind == .speedTest ? "Download und HTTP-Latenz messen." : "Zeit und Runden lokal messen."
+            : kind == .stopwatch ? SkillModule(kind: kind, lapLimit: lapLimit)
+            : SkillModule(kind: kind, parameter: kind.info.setting == nil ? nil : parameter)
+        let defaultSummary = kind.disclosure
         let result = SkillSpec(version: 2, id: id,
                                title: title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? kind.title : title,
                                summary: summary.isEmpty ? defaultSummary : summary,
-                               icon: kind == .speedTest ? "speedometer" : "stopwatch",
+                               icon: kind.info.icon,
                                fields: [], steps: nil, output: "", filename: nil, module: module)
         return try SkillSpec.parse(JSONEncoder().encode(result))
     }
@@ -528,10 +541,20 @@ private struct ModuleSkillEditor: View {
     var body: some View {
         Form {
             Section("Modultyp") {
-                Picker("Funktion", selection: $draft.kind) {
-                    Label("Speedtest", systemImage: "speedometer").tag(SkillModule.Kind.speedTest)
-                    Label("Stoppuhr", systemImage: "stopwatch").tag(SkillModule.Kind.stopwatch)
+                Picker("Funktion", selection: Binding(
+                    get: { draft.kind },
+                    set: { kind in
+                        if kind != draft.kind {
+                            draft.kind = kind
+                            draft.parameter = kind.info.initial
+                        }
+                    }
+                )) {
+                    ForEach(SkillModule.Kind.allCases, id: \.self) { kind in
+                        Label(kind.title, systemImage: kind.info.icon).tag(kind)
+                    }
                 }
+                .pickerStyle(.navigationLink)
                 Text(draft.kind.disclosure).font(.subheadline).foregroundStyle(.secondary)
             }
             Section("Darstellung") {
@@ -546,8 +569,12 @@ private struct ModuleSkillEditor: View {
                     }
                     Toggle("Upload standardmäßig aktiviert", isOn: $draft.upload)
                     Text(draft.profile.dataLabel(upload: draft.upload)).foregroundStyle(.secondary)
-                } else {
+                } else if draft.kind == .stopwatch {
                     Stepper("Bis zu \(draft.lapLimit) Runden", value: $draft.lapLimit, in: 1...100)
+                } else if let setting = draft.kind.info.setting {
+                    Stepper("\(setting) · \(draft.parameter)", value: $draft.parameter, in: 1...draft.kind.info.maximum)
+                } else {
+                    Text("Weitere Optionen findest du im geöffneten Modul.").foregroundStyle(.secondary)
                 }
             }
         }

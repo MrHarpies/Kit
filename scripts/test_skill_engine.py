@@ -22,6 +22,18 @@ struct CatalogEntry: Codable { let category: String; let skill: SkillSpec }
 func require(_ condition: Bool, _ message: String) throws {
     if !condition { throw KitError.message(message) }
 }
+for kind in SkillModule.Kind.allCases {
+    let info = kind.info
+    let module = SkillModule(kind: kind, parameter: info.setting == nil ? nil : info.initial)
+    let skill = SkillSpec(version: 2, id: "native_" + kind.rawValue, title: info.title, summary: kind.disclosure, icon: info.icon, fields: [], steps: nil, output: "", filename: nil, module: module)
+    let parsed = try SkillSpec.parse(JSONEncoder().encode(skill))
+    try require(parsed.module == module && parsed.symbol == info.icon, kind.rawValue)
+    for invalid in [0, info.maximum + 1] {
+        let bad = SkillModule(kind: kind, parameter: invalid)
+        try require((try? bad.validate()) == nil, "Out-of-range parameter")
+    }
+}
+print("PASS: module manifests and bounds", SkillModule.Kind.allCases.count)
 let catalog = try JSONDecoder().decode([CatalogEntry].self, from: Data(CatalogData.json.utf8))
 let base = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("Skill-Katalog")
 let fixtures = try JSONDecoder().decode([String:String].self, from: Data(contentsOf: base.appendingPathComponent("reference-fixtures.json")))

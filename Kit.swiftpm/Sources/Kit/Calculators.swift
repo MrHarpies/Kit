@@ -258,17 +258,33 @@ struct UnitTool: View {
 
 struct ColorTool: View {
     @State private var hex = "007AFF"
-    @State private var color = Color.blue
+    @State private var color = Color(.sRGB, red: 0, green: 122.0/255, blue: 1)
     @State private var background = Color.white
     var rgb: (Double, Double, Double) { components(color) }
     func components(_ color: Color) -> (Double,Double,Double) {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
-        return (Double(r),Double(g),Double(b))
+        func channel(_ value: CGFloat) -> Double { min(1, max(0, Double(value))) }
+        return (channel(r), channel(g), channel(b))
     }
+    func byte(_ value: Double) -> Int { Int((value * 255).rounded()) }
+
+    private var hexColor: Color? {
+        var input = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if input.hasPrefix("#") { input.removeFirst() }
+        guard input.count == 6, input.allSatisfy(\.isHexDigit), let v = UInt32(input, radix: 16) else { return nil }
+        return Color(.sRGB, red: Double(v >> 16)/255, green: Double(v >> 8 & 255)/255, blue: Double(v & 255)/255)
+    }
+
+    private func applyHex() {
+        guard let hexColor else { return }
+        color = hexColor
+        hex = String(code(hexColor).dropFirst())
+    }
+
     func code(_ c: Color) -> String {
         let (r,g,b) = components(c)
-        return String(format: "#%02X%02X%02X", Int((r*255).rounded()), Int((g*255).rounded()), Int((b*255).rounded()))
+        return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
     }
     func luminance(_ c: Color) -> Double {
         let (r,g,b) = components(c)
@@ -293,14 +309,16 @@ struct ColorTool: View {
                 RoundedRectangle(cornerRadius: 24).fill(color).frame(height: 130).accessibilityLabel("Farbvorschau")
                 ColorPicker("Farbe", selection: $color, supportsOpacity: false)
                 TextField("HEX (RRGGBB)", text: $hex).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                Button("HEX übernehmen") {
-                    let s = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-                    if s.count == 6, let v = UInt32(s, radix: 16) { withAnimation(.spring()) { color = Color(red: Double(v>>16 & 255)/255, green: Double(v>>8 & 255)/255, blue: Double(v & 255)/255) } }
+                    .onSubmit { applyHex() }
+                if hexColor == nil {
+                    Text("Gib sechs Hexadezimalstellen ein, z. B. #007AFF.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
+                Button("HEX übernehmen", action: applyHex).disabled(hexColor == nil)
             }
             Section("Farbwerte") {
                 CopyResult(value: code(color))
-                LabeledContent("RGB", value: "\(Int(rgb.0*255)), \(Int(rgb.1*255)), \(Int(rgb.2*255))")
+                LabeledContent("RGB", value: "\(byte(rgb.0)), \(byte(rgb.1)), \(byte(rgb.2))")
                 LabeledContent("HSL", value: hsl)
             }
             Section("Tonpalette") {

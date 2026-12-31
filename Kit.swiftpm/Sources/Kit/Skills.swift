@@ -28,7 +28,8 @@ struct SkillSpec: Codable, Identifiable, Hashable {
     let filename: String?
     var module: SkillModule? = nil
     var symbol: String {
-        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","calculator","cart","house","airplane","book","graduationcap","hammer","camera","checkmark.circle","folder","list.clipboard","curlybraces","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
+        if let module { return module.kind.info.icon }
+        return ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","calculator","cart","house","airplane","book","graduationcap","hammer","camera","checkmark.circle","folder","list.clipboard","curlybraces","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
     }
     func validate() throws {
         func validID(_ value: String) -> Bool { value.range(of: #"^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"#,options:.regularExpression) != nil }
@@ -210,6 +211,8 @@ struct SkillInstallRequest: Identifiable {
     var json = ""
     var visual = false
     var originalID: String? = nil
+    enum Editor { case module, githubFile, githubFolder, local }
+    var editor: Editor? = nil
     var chooseSource = false
     var catalogBatch: [SkillSpec]? = nil
 }
@@ -233,7 +236,7 @@ struct SkillsTool: View {
                 NavigationLink { SkillCatalogView(stored: $stored) } label: {
                     Label { VStack(alignment: .leading, spacing: 4) { Text("Skill-Katalog").font(.headline); Text("100 weitere lokale Werkzeuge").font(.subheadline).foregroundStyle(.secondary) } } icon: { Image(systemName: "square.grid.3x3.fill") }
                 }
-                NavigationLink { SkillFoldersView(stored: $stored) } label: { Label("Ordner verwalten", systemImage: "folder") }
+                NavigationLink { SkillFoldersView(stored: $stored) } label: { Label("Skill-Ordner", systemImage: "folder") }
                 NavigationLink { KitWikiView() } label: { Label("Wie erstelle ich Skills?", systemImage: "book.closed") }
             }
             installedSection
