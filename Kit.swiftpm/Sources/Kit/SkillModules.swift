@@ -20,6 +20,12 @@ struct SkillModule: Codable, Hashable {
     case palette
     case compare
     case ruler
+    case split
+    case compressPDF
+    case audio
+    case video
+    case gif
+    case rename
     var info:
       (title: String, icon: String, detail: String, setting: String?, initial: Int, maximum: Int)
     {
@@ -90,6 +96,29 @@ struct SkillModule: Codable, Hashable {
           "Zwei Bilder mit einem Schieberegler vergleichen.", nil, 0, 0
         )
       case .ruler: return ("Pixel-Lineal", "ruler", "Abstände in Originalpixeln messen.", nil, 0, 0)
+      case .split:
+        return ("PDF-Splitter", "doc.on.doc", "Einen Seitenbereich als PDF sichern.", nil, 0, 0)
+      case .compressPDF:
+        return (
+          "PDF-Kompressor", "doc.zipper", "Eine verkleinerte Bildkopie des PDFs erstellen.",
+          "JPEG-Qualität in Prozent", 65, 100
+        )
+      case .audio:
+        return (
+          "Audioextraktion", "waveform", "Die Tonspur eines Videos als M4A sichern.", nil, 0, 0
+        )
+      case .video:
+        return ("Videokompressor", "film", "Videos verkleinern und als MP4 teilen.", nil, 0, 0)
+      case .gif:
+        return (
+          "GIF-Ersteller", "photo.stack", "Einen kurzen Videoausschnitt animieren.",
+          "Bilder pro Sekunde", 8, 15
+        )
+      case .rename:
+        return (
+          "Stapelumbenennung", "textformat.123", "Mehrere Dateien als nummerierte Kopien teilen.",
+          nil, 0, 0
+        )
       }
     }
     var title: String { info.title }
@@ -145,6 +174,12 @@ struct SkillModuleView: View {
     case .palette: ImageWorkbench(module: module)
     case .compare: ImageWorkbench(module: module)
     case .ruler: ImageWorkbench(module: module)
+    case .split: FileWorkbench(module: module)
+    case .compressPDF: FileWorkbench(module: module)
+    case .audio: FileWorkbench(module: module)
+    case .video: FileWorkbench(module: module)
+    case .gif: FileWorkbench(module: module)
+    case .rename: FileWorkbench(module: module)
     }
   }
 }

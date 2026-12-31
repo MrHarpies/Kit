@@ -30,10 +30,13 @@ func safeName(_ name: String) -> String {
 struct ExportItem: Identifiable {
     let id = UUID()
     let url: URL
-    init(_ data: Data, name: String) throws {
+    init(destination name: String) throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Kit", isDirectory: true).appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         url = directory.appendingPathComponent(safeName(name))
+    }
+    init(_ data: Data, name: String) throws {
+        try self.init(destination: name)
         try data.write(to: url, options: .atomic)
     }
 }
