@@ -40,7 +40,7 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 
 ## Verwaltung (Version 1.1)
 
-Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
+Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Neue optionale Vorlagen: Rabattrechner, Rechnung teilen (inklusive Trinkgeld) und Markdown-Checkliste. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
 
 Passwörter bleiben nach der Generierung verdeckt, bis du horizontal wischst oder die barrierefreie Anzeigetaste nutzt. Du kannst sie wieder verbergen; beim Verlassen der aktiven App werden sie verdeckt. Der QR-Code bleibt unverändert.
 

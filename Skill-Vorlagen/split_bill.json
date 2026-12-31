@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "split_bill",
+  "title": "Rechnung teilen",
+  "summary": "Rechnung inklusive Trinkgeld pro Person aufteilen.",
+  "icon": "person.2",
+  "fields": [
+    {
+      "id": "bill",
+      "label": "Rechnungsbetrag (€)",
+      "type": "number",
+      "initial": "80"
+    },
+    {
+      "id": "tip",
+      "label": "Trinkgeld (%)",
+      "type": "number",
+      "initial": "10"
+    },
+    {
+      "id": "people",
+      "label": "Personen",
+      "type": "number",
+      "initial": "4"
+    }
+  ],
+  "steps": [
+    {
+      "id": "rate",
+      "op": "divide",
+      "args": [
+        "{{tip}}",
+        "100"
+      ]
+    },
+    {
+      "id": "extra",
+      "op": "multiply",
+      "args": [
+        "{{bill}}",
+        "{{rate}}"
+      ]
+    },
+    {
+      "id": "total",
+      "op": "add",
+      "args": [
+        "{{bill}}",
+        "{{extra}}"
+      ]
+    },
+    {
+      "id": "person",
+      "op": "divide",
+      "args": [
+        "{{total}}",
+        "{{people}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{person}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Ungefähr {{result}} € pro Person (auf Cent gerundet).",
+  "filename": "Rechnung.txt"
+}

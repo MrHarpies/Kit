@@ -81,6 +81,9 @@ def reference_render(spec,values):
         a=[expand(s) for s in step['args']]
         op=step['op']
         if op=='multiply': result=str(float(a[0])*float(a[1]))
+        elif op=='divide': result=str(float(a[0])/float(a[1]))
+        elif op=='add': result=str(float(a[0])+float(a[1]))
+        elif op=='subtract': result=str(float(a[0])-float(a[1]))
         elif op=='round': result=f'{float(a[0]):.{int(a[1])}f}'
         elif op=='csvEscape': result='"'+a[0].replace('"','""')+'"'
         elif op=='jsonEscape': result=json.dumps(a[0],ensure_ascii=False)
@@ -111,5 +114,9 @@ if examples.exists():
     assert '"A,""B"""' in reference_render(csv,{'name':'A,"B"','email':'a@example.test'})
     form=json.loads((examples/'json_form.json').read_text())
     assert json.loads(reference_render(form,{'title':'A"','notes':'Linie\n2','status':'Offen'}))['notes']=='Linie\n2'
-    print('PASS independent reference results: price, CSV quoting, JSON escaping')
+    discount=json.loads((examples/'discount.json').read_text())
+    assert reference_render(discount,{'price':'60','percentage':'20'})=='Du sparst: 12.00 €\nNeuer Preis: 48.00 €'
+    split=json.loads((examples/'split_bill.json').read_text())
+    assert '22.00 €' in reference_render(split,{'bill':'80','tip':'10','people':'4'})
+    print('PASS independent reference results: price, CSV quoting, JSON escaping, discount, bill split')
 print('STATIC CHECKS PASSED (not Swift compilation).')

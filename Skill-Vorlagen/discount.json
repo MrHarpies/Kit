@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "discount",
+  "title": "Rabattrechner",
+  "summary": "Rabatt und verbleibenden Preis berechnen.",
+  "icon": "tag",
+  "fields": [
+    {
+      "id": "price",
+      "label": "Ursprünglicher Preis (€)",
+      "type": "number",
+      "initial": "60"
+    },
+    {
+      "id": "percentage",
+      "label": "Rabatt (%)",
+      "type": "number",
+      "initial": "20"
+    }
+  ],
+  "steps": [
+    {
+      "id": "rate",
+      "op": "divide",
+      "args": [
+        "{{percentage}}",
+        "100"
+      ]
+    },
+    {
+      "id": "savings",
+      "op": "multiply",
+      "args": [
+        "{{price}}",
+        "{{rate}}"
+      ]
+    },
+    {
+      "id": "remaining",
+      "op": "subtract",
+      "args": [
+        "{{price}}",
+        "{{savings}}"
+      ]
+    },
+    {
+      "id": "saved",
+      "op": "round",
+      "args": [
+        "{{savings}}",
+        "2"
+      ]
+    },
+    {
+      "id": "total",
+      "op": "round",
+      "args": [
+        "{{remaining}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Du sparst: {{saved}} €\nNeuer Preis: {{total}} €",
+  "filename": "Rabatt.txt"
+}

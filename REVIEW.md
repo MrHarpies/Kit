@@ -58,3 +58,9 @@ Die GitHub-Actions-Prüfung wurde gestartet. Ein erfolgreicher CI-Lauf ist kein 
 - Dokumentation und Regressionstestplan aktualisiert.
 
 Die erste 1.1-Änderung (bfa2a0170dc822450029e5365504fd539db455d0) hat beide GitHub-Actions-Prüfungen bestanden: statisches Review (52995845390) und echte Swift-Quelltypprüfung mit iOS-26-Simulator-SDK (52995845302). Kein vollständiger Paketbuild oder Gerätetest.
+
+## 1.1 – Optionale kleine Utilities
+
+- Rabattrechner, Rechnung teilen und Markdown-Checkliste als integrierte, optionale JSON-Vorlagen. Keine neue native Systemberechtigung, keine Netzwerkverbindung für deren Verwendung. Neue unabhängige Referenztests für Rabatt und Rechnungsteilung erfolgreich; tatsächliche Ausführung der Swift-Engine am Gerät noch offen.
+
+Passwort-Commit f9075f05eeb7f0ee4c1e57d740ff034a73952be7: statisches GitHub-Review (52996066161) und iOS-SDK-Quelltypprüfung (52996066141) erfolgreich.

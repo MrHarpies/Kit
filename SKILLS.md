@@ -59,3 +59,5 @@ Beispiel: {"id":"sum","op":"multiply","args":["{{price}}","{{amount}}"]} und "ou
 Die Skill-Engine hat keinen Zugriff auf Kamera, Kontakte, Dateisystem, Web, Zwischenablage, Downloads, Shell, Swift, JavaScript oder Python. Nur die App selbst erzeugt nach dem Ausführen eine konfigurierte Exportdatei. Begrenzte Eingabe- und Ausgabelängen, feste Operationen und keine Schleifen. So kann ein fremder Skill nicht beliebige native Programme nachladen oder Daten übertragen.
 
 Ein JSON-Skill enthält beliebig kombinierbare **vorhandene** Fähigkeiten, aber nicht beliebige neue iOS-APIs. Für eine neue Fähigkeit kann eine weitere geprüfte Operation in SkillSpec.render ergänzt und dokumentiert werden.
+
+In Version 1.1 stehen zusätzlich Rabattrechner, Rechnung teilen und Checkliste direkt in der App zur Installation bereit. Alle drei sind bearbeitbare JSON-Beispiele im Ordner Skill-Vorlagen. Bei Rechnung teilen positive Personenzahl verwenden; Cent-Rundung pro Person kann einen kleinen Rundungsrest ergeben.

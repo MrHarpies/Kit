@@ -422,7 +422,181 @@ enum SkillTemplates {
       "output":"Name,E-Mail\r\n{{n}},{{e}}\r\n","filename":"Kontakt.csv"
     }
     """#
+    static let checklist = #"""
+    {
+      "version": 1,
+      "id": "checklist",
+      "title": "Checkliste",
+      "summary": "Erstellt eine kurze Markdown-Checkliste.",
+      "icon": "checklist",
+      "fields": [
+        {
+          "id": "title",
+          "label": "Titel",
+          "type": "text",
+          "initial": "Meine Checkliste"
+        },
+        {
+          "id": "one",
+          "label": "Aufgabe 1",
+          "type": "text"
+        },
+        {
+          "id": "two",
+          "label": "Aufgabe 2",
+          "type": "text"
+        },
+        {
+          "id": "three",
+          "label": "Aufgabe 3",
+          "type": "text"
+        }
+      ],
+      "output": "# {{title}}\n\n- [ ] {{one}}\n- [ ] {{two}}\n- [ ] {{three}}\n",
+      "filename": "Checkliste.md"
+    }
+    """#
+    static let discount = #"""
+    {
+      "version": 1,
+      "id": "discount",
+      "title": "Rabattrechner",
+      "summary": "Rabatt und verbleibenden Preis berechnen.",
+      "icon": "tag",
+      "fields": [
+        {
+          "id": "price",
+          "label": "Ursprünglicher Preis (€)",
+          "type": "number",
+          "initial": "60"
+        },
+        {
+          "id": "percentage",
+          "label": "Rabatt (%)",
+          "type": "number",
+          "initial": "20"
+        }
+      ],
+      "steps": [
+        {
+          "id": "rate",
+          "op": "divide",
+          "args": [
+            "{{percentage}}",
+            "100"
+          ]
+        },
+        {
+          "id": "savings",
+          "op": "multiply",
+          "args": [
+            "{{price}}",
+            "{{rate}}"
+          ]
+        },
+        {
+          "id": "remaining",
+          "op": "subtract",
+          "args": [
+            "{{price}}",
+            "{{savings}}"
+          ]
+        },
+        {
+          "id": "saved",
+          "op": "round",
+          "args": [
+            "{{savings}}",
+            "2"
+          ]
+        },
+        {
+          "id": "total",
+          "op": "round",
+          "args": [
+            "{{remaining}}",
+            "2"
+          ]
+        }
+      ],
+      "output": "Du sparst: {{saved}} €\nNeuer Preis: {{total}} €",
+      "filename": "Rabatt.txt"
+    }
+    """#
+    static let split_bill = #"""
+    {
+      "version": 1,
+      "id": "split_bill",
+      "title": "Rechnung teilen",
+      "summary": "Rechnung inklusive Trinkgeld pro Person aufteilen.",
+      "icon": "person.2",
+      "fields": [
+        {
+          "id": "bill",
+          "label": "Rechnungsbetrag (€)",
+          "type": "number",
+          "initial": "80"
+        },
+        {
+          "id": "tip",
+          "label": "Trinkgeld (%)",
+          "type": "number",
+          "initial": "10"
+        },
+        {
+          "id": "people",
+          "label": "Personen",
+          "type": "number",
+          "initial": "4"
+        }
+      ],
+      "steps": [
+        {
+          "id": "rate",
+          "op": "divide",
+          "args": [
+            "{{tip}}",
+            "100"
+          ]
+        },
+        {
+          "id": "extra",
+          "op": "multiply",
+          "args": [
+            "{{bill}}",
+            "{{rate}}"
+          ]
+        },
+        {
+          "id": "total",
+          "op": "add",
+          "args": [
+            "{{bill}}",
+            "{{extra}}"
+          ]
+        },
+        {
+          "id": "person",
+          "op": "divide",
+          "args": [
+            "{{total}}",
+            "{{people}}"
+          ]
+        },
+        {
+          "id": "result",
+          "op": "round",
+          "args": [
+            "{{person}}",
+            "2"
+          ]
+        }
+      ],
+      "output": "Ungefähr {{result}} € pro Person (auf Cent gerundet).",
+      "filename": "Rechnung.txt"
+    }
+    """#
     struct Template { let name:String; let icon:String; let json:String }
-    static let all = [Template(name:"Notizexport",icon:"doc.text",json:note),Template(name:"Preisrechner",icon:"number",json:total),Template(name:"CSV-Kontakt",icon:"list.bullet",json:csv)]
+    static let all = [Template(name:"Notizexport",icon:"doc.text",json:note),Template(name:"Preisrechner",icon:"number",json:total),Template(name:"CSV-Kontakt",icon:"list.bullet",json:csv), Template(name:"Checkliste",icon:"checklist",json:checklist), Template(name:"Rabattrechner",icon:"tag",json:discount), Template(name:"Rechnung teilen",icon:"person.2",json:split_bill)]
 }
 
