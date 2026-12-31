@@ -26,6 +26,15 @@ struct SkillModule: Codable, Hashable {
     case video
     case gif
     case rename
+    case dropper
+    case barcode
+    case level
+    case angle
+    case compass
+    case altitude
+    case noise
+    case motion
+    case nfc
     var info:
       (title: String, icon: String, detail: String, setting: String?, initial: Int, maximum: Int)
     {
@@ -119,6 +128,41 @@ struct SkillModule: Codable, Hashable {
           "Stapelumbenennung", "textformat.123", "Mehrere Dateien als nummerierte Kopien teilen.",
           nil, 0, 0
         )
+      case .dropper:
+        return (
+          "Farbpipette", "eyedropper", "Mit der Kamera die Farbe in der Bildmitte messen.", nil, 0,
+          0
+        )
+      case .barcode:
+        return (
+          "Barcode-Scanner", "barcode.viewfinder", "Codes live mit der Kamera auslesen.", nil, 0, 0
+        )
+      case .level:
+        return ("Wasserwaage", "level", "Die Neigung auf zwei Achsen ausrichten.", nil, 0, 0)
+      case .angle:
+        return ("Winkelmesser", "angle", "Neigung relativ zu einer Referenz messen.", nil, 0, 0)
+      case .compass:
+        return (
+          "Kompass", "location.north", "Magnetische Richtung ohne Standortbestimmung anzeigen.",
+          nil, 0, 0
+        )
+      case .altitude:
+        return (
+          "Höhenmesser", "mountain.2", "Höhenänderung ab dem Start per Barometer messen.", nil, 0, 0
+        )
+      case .noise:
+        return (
+          "Geräuschpegel", "waveform.circle",
+          "Mikrofonpegel in dBFS messen. Keine kalibrierte Schallmessung.", nil, 0, 0
+        )
+      case .motion:
+        return (
+          "Bewegungssensor", "move.3d", "Beschleunigung auf drei Achsen darstellen.", nil, 0, 0
+        )
+      case .nfc:
+        return (
+          "NFC-Leser", "wave.3.right", "NDEF-Tags lesen. Erfordert ein unterstütztes iPhone und einen Build mit NFC-Berechtigung.", nil, 0, 0
+        )
       }
     }
     var title: String { info.title }
@@ -180,6 +224,15 @@ struct SkillModuleView: View {
     case .video: FileWorkbench(module: module)
     case .gif: FileWorkbench(module: module)
     case .rename: FileWorkbench(module: module)
+    case .dropper: DeviceWorkbench(kind: module.kind)
+    case .barcode: DeviceWorkbench(kind: module.kind)
+    case .level: DeviceWorkbench(kind: module.kind)
+    case .angle: DeviceWorkbench(kind: module.kind)
+    case .compass: DeviceWorkbench(kind: module.kind)
+    case .altitude: DeviceWorkbench(kind: module.kind)
+    case .noise: DeviceWorkbench(kind: module.kind)
+    case .motion: DeviceWorkbench(kind: module.kind)
+    case .nfc: DeviceWorkbench(kind: module.kind)
     }
   }
 }

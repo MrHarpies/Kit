@@ -165,7 +165,10 @@ struct KitWikiView: View {
             HelpSection(title: "Sammelauswahl", text: "Öffne eine Kategorie und tippe Skills gesammelt auswählen. Bereits installierte Skills sind abgewählt. Die Katalog-Skills benötigen kein Netzwerk.", target: .catalog)
         ]),
         HelpArticle(title: "Native Module", icon: "slider.horizontal.3", summary: "Komplexe Funktionen und Format 2", sections: [
-            HelpSection(title: "Native Modultypen", text: "Format 2 wählt einen in Kit eingebauten Modultyp aus. Der Speedtest misst HTTP-Geschwindigkeit, die Stoppuhr Zeit und Runden. Eigene Varianten kannst du über „Natives Modul konfigurieren“ einstellen.", target: .module),
+            HelpSection(title: "Native Modultypen", text: "Format 2 wählt einen in Kit eingebauten Modultyp aus. Wähle unter „Funktion“ eines von 32 Modulen, zum Beispiel die Farbpipette, den PDF-Splitter oder den Intervalltimer. Gib deiner Variante einen Namen, passe die verfügbaren Startwerte an und bestätige die Installation.", target: .module),
+            HelpSection(title: "Gerätefunktionen", text: "Kamera, Mikrofon und Bewegungssensoren starten erst nach einem Tipp auf Start. Manche Geräte haben kein Barometer oder keinen Kompass. Der NFC-Leser benötigt ein unterstütztes iPhone und eine Version mit NFC-Berechtigung."),
+            HelpSection(title: "Dateien und Bilder", text: "Kit erstellt Kopien. Beim Schwärzen werden markierte Stellen in ein neues PNG eingebrannt. Prüfe das Ergebnis vor dem Teilen. Beim Komprimieren eines PDFs werden Seiten zu Bildern und verlieren durchsuchbaren Text."),
+            HelpSection(title: "Zeit und Zähler", text: "Projektzeiten, Countdown-Ziele, Zähler und Zeitzonen bleiben lokal gespeichert. Multitimer und Intervalltimer geben Signale nur in der geöffneten Ansicht aus."),
             HelpSection(title: "Grenzen", text: "JSON ist eine deklarative Beschreibung, kein heruntergeladener ausführbarer Code. Neue native Fähigkeiten benötigen ein Kit-Update.")
         ]),
         HelpArticle(title: "Datenschutz & Probleme", icon: "lock.shield", summary: "Netzwerk, Fehler und Voraussetzungen", sections: [

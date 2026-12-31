@@ -72,6 +72,7 @@ struct KitSettingsView: View {
                     Label(version.map { "Kit " + $0 } ?? "Kit", systemImage: "sparkles")
                         .font(.title2.bold()).accessibilityAddTraits(.isHeader)
                     Text("Neu in dieser Version").font(.headline)
+                    Label("30 neue native Module, darunter Farbpipette, Intervalltimer und PDF-Splitter. NFC erfordert eine gesonderte Freigabe.", systemImage: "slider.horizontal.3")
                     Label("Öffne den Katalog und die Skill-Ordner direkt aus dem Wiki.", systemImage: "book")
                     Label("Unter „Skills verwalten“ findest du jetzt alle Skill-Einstellungen.", systemImage: "puzzlepiece.extension")
                     Label("In breiten Fenstern zeigt die Übersicht mehrere Werkzeuge nebeneinander.", systemImage: "rectangle.split.2x1")

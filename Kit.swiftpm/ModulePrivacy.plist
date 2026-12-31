@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Kit zeigt nach deinem Start den Mikrofonpegel an. Es speichert keine Audioaufnahme.</string>
+    <key>NSMotionUsageDescription</key>
+    <string>Kit misst auf Wunsch Neigung, Bewegung, Richtung und relative Höhenänderungen.</string>
+    <key>NFCReaderUsageDescription</key>
+    <string>Kit liest auf Wunsch den Inhalt eines NFC-Tags aus und zeigt ihn lokal an.</string>
+</dict>
+</plist>

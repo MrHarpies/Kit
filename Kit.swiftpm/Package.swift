@@ -19,7 +19,8 @@ let package = Package(
                 .portrait, .landscapeLeft, .landscapeRight,
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
-            capabilities: [.camera(purposeString: "Kit scannt Dokumente ausschließlich auf deinem Gerät.")]
+            capabilities: [.camera(purposeString: "Kit scannt Dokumente und Barcodes und misst Farben auf deinem Gerät.")],
+            additionalInfoPlistContentFilePath: "ModulePrivacy.plist"
         )
     ],
     targets: [.executableTarget(name: "Kit", path: "Sources/Kit")]

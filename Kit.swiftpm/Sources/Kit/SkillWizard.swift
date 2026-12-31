@@ -483,7 +483,10 @@ private struct SkillInstallReview: View {
             if let module = skill.module {
                 Section("Natives Modul") {
                     LabeledContent("Funktion", value: module.kind.title)
-                    Label(module.kind.disclosure, systemImage: module.kind == .speedTest ? "network" : "iphone")
+                    if let setting = module.kind.info.setting {
+                        LabeledContent(setting, value: String(module.value))
+                    }
+                    Label(module.kind.disclosure, systemImage: module.kind.info.icon)
                         .foregroundStyle(.secondary)
                 }
             } else {
@@ -538,13 +541,20 @@ private struct ModuleSkillEditor: View {
     var body: some View {
         Form {
             Section("Modultyp") {
-                Picker("Funktion", selection: $draft.kind) {
+                Picker("Funktion", selection: Binding(
+                    get: { draft.kind },
+                    set: { kind in
+                        if kind != draft.kind {
+                            draft.kind = kind
+                            draft.parameter = kind.info.initial
+                        }
+                    }
+                )) {
                     ForEach(SkillModule.Kind.allCases, id: \.self) { kind in
                         Label(kind.title, systemImage: kind.info.icon).tag(kind)
                     }
                 }
                 .pickerStyle(.navigationLink)
-                .onChange(of: draft.kind) { _, kind in draft.parameter = kind.info.initial }
                 Text(draft.kind.disclosure).font(.subheadline).foregroundStyle(.secondary)
             }
             Section("Darstellung") {
@@ -565,7 +575,6 @@ private struct ModuleSkillEditor: View {
                     Stepper("\(setting) · \(draft.parameter)", value: $draft.parameter, in: 1...draft.kind.info.maximum)
                 } else {
                     Text("Weitere Optionen findest du im geöffneten Modul.").foregroundStyle(.secondary)
-
                 }
             }
         }
