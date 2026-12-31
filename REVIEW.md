@@ -20,6 +20,19 @@ Commit d5f16a6. JSON-Engine, opt-in HTTPS-GitHub-Download, visuelle Erstellung, 
 - README, SKILLS, TESTPLAN, Entwicklungsablauf und statischer CI-Workflow ergänzt.
 - Vollständige statische Prüfung vor Commit erneut ausführen.
 - Git-Bundle und Liefer-ZIP nach dem letzten Commit verifizieren.
-- Keine Remote-Veröffentlichung verifiziert; die Erstellung eines GitHub-Remote-Repos ist wegen fehlender authentifizierter Schreibverbindung noch offen.
+- Git-Bundle und ZIP wurden lokal verifiziert.
+- GitHub-Übertragung nach erfolgreicher Connector-Freigabe: siehe unten.
 
 Für künftige Änderungen dieses Protokoll fortschreiben.
+
+## GitHub-Übertragung
+
+Alle drei geprüften Datei-Bäume wurden unverändert auf das private Repository MrHarpies/Kit übertragen. Die Git-Tree-SHAs stimmten jeweils exakt mit den lokalen Meilensteinen überein. Wegen des initialen GitHub-Commits unterscheiden sich die Commit-SHAs von den lokalen Originalen im Bundle.
+
+| Meilenstein | GitHub-Commit | Wiederherstellungs-Branch |
+|---|---|---|
+| v0.1-core | 64bc0c472452325f3a7e29849c53b21b08c849fd | milestone/v0.1-core |
+| v0.2-skills | ffdebed19a90c20e96c1bcfe9e5686f40c1aec51 | milestone/v0.2-skills |
+| v0.3-review | 5a286ef2106368e4e387bdb19138dc2145d6d6ec | milestone/v0.3-review |
+
+Die GitHub-Actions-Prüfung wurde gestartet. Ein erfolgreicher CI-Lauf ist kein Ersatz für Swift-Kompilierung, Geräte- und Bedienbarkeitstests.
