@@ -1,0 +1,13 @@
+name: Static review
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  source-and-skill-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/review.py
+      - run: git diff --check

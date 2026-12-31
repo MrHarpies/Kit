@@ -1,0 +1,34 @@
+# Testplan · Kit
+
+Status: Quellcode-Review und statische Prüfungen am Erstellungsrechner. **Keine** Swift-Kompilierung, kein Apple-SDK und kein Simulator verfügbar. Vollständiges Quellprojekt mit Implementierungen, jedoch keine auf dem iPad verifizierte Release-Version.
+
+| Bereich | Konkreter Test | Erwartung |
+|---|---|---|
+| Installation | Entpacken, Kit.swiftpm öffnen und Run | App startet, kein Manifest-/SwiftUI-Fehler |
+| Layout | iPad Hoch/Quer, Stage Manager kleine Fenster, iPhone | passende Sidebar/TabView, kein abgeschnittener Text |
+| Bedienungshilfen | VoiceOver, große Schrift, Reduce Motion, Dunkelmodus | klare Labels, lesbare Inhalte, reduzierte Bewegungen |
+| Kalender | Termin, Ganztag, mehrtägig, wöchentlich mit COUNT, Sommerzeitgrenze | ICS importierbar; kein falsches Enddatum |
+| Kalender | Kommas, Umlaute, lange Titel, Zeilenumbrüche | Escape und UTF-8-Faltung korrekt |
+| QR | URL und WLAN, Kontakt | native Kamera liest QR |
+| VCF | Kontakt mit Umlauten | Kontakt-App importiert Name, Nummern, Mail |
+| PDF | zwei PDFs plus Reihenfolge, drehen, Seiten 2–3, Einzelseiten, Bilder | richtige Seitenzahl, PDF öffnet |
+| Bild | hochkant JPEG, PNG transparent, HEIC | korrekte Ausrichtung und Format |
+| Metadaten | Foto mit GPS | Metadaten sichtbar, im neuen Export kein ursprüngliches GPS |
+| Text | leere Eingabe, Emoji, verschiedene Zeilen | sinnvolle Statistiken und Ausgabe |
+| Passwort | 20 Zeichen alle Gruppen, eine Gruppe, keine Gruppe | alle Gruppen vorhanden, Fehler bei keiner |
+| Farben | #000000 und #FFFFFF | RGB/HSL plausibel, 21:1 Kontrast bei passendem Hintergrund |
+| Einheiten | 1 km → 1000 m; 32 °F → 0 °C | korrekt |
+| Entwicklung | SHA-256 von abc | ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad |
+| ZIP | ZIP mit Text und PNG, Windows/macOS/iOS Entpacken | Archiv lesbar, CRC korrekt |
+| ZIP | ZIP extern, DEFLATE, beschädigte CRC, traversal-Pfad | entpackt sicher bzw. Fehler |
+| Zeit | 0 als Unix-Zeit, DST, Sekunden/Millisekunden | plausibler Zeitstempel und Zielzonenformat |
+| Scanner | Kamera erlauben/ablehnen, Textfoto und PDF | native Kamera, Fehler bzw. Text/PDF |
+| Skills | Vorlagen lokal importieren und installieren | Felder, Berechnung und Ausgabe passen |
+| Skills | öffentliche GitHub-Raw-Datei, normale Blob-URL | Vorschau erst, dann lokale Installation |
+| Skills | falsche Domain, Weiterleitung, große Datei, unbekannte Operation | abgewiesen, keine Installation |
+| Skills | offline nach Installation; 9,99 × 3 | Preis 29.97 (maschinenlesbarer Dezimalpunkt), kein Netzwerk |
+| Skills | visueller Editor: zwei Felder, Ausgabe, Installation | native Formulare, exportierbarer Inhalt |
+| Daten | App schließen/neu öffnen, Verlauf löschen, Skill löschen | lokale Einstellungen korrekt |
+| Exporte | „Datei teilen“ → in Dateien sichern | gültiger Dateiname mit Endung, Datei lässt sich öffnen |
+
+Hinweis: Die Prüfungen der iOS-26-Design-APIs und Camera-Capability beruhen auf Apple-/Playground-Dokumentation und statischer Durchsicht. Der GitHub-Link-Import wurde nicht tatsächlich gegen eine öffentliche Skill-Datei ausgeführt. Die beigelegten JSON-Dateien können direkt offline importiert werden.
