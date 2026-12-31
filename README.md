@@ -46,7 +46,7 @@ Passwörter bleiben nach der Generierung verdeckt, bis du horizontal wischst ode
 
 ## Native Skill-Module (Format 2)
 
-Neben den beliebig konfigurierbaren Formular-Workflows aus Format 1 unterstützt Kit installierbare, typisierte Modul-Manifeste. Die native Oberfläche und Funktion sind in der App kompiliert. Zwei Beispiele: **Internet-Speedtest** (Download, optional Upload, HTTP-Latenz und Schwankung, Abbruch, Ergebnis teilen) und **Stoppuhr** (Runden). Beide liegen als JSON im Ordner Skill-Vorlagen und sind direkt in der App installierbar.
+Neben den beliebig konfigurierbaren Formular-Workflows aus Format 1 unterstützt Kit installierbare, typisierte Modul-Manifeste. Die native Oberfläche und Funktion sind in der App kompiliert. Zwei Beispiele: **Internet-Speedtest** (Download, optional Upload, HTTP-Latenz und Schwankung, Abbruch, Ergebnis teilen) und **Stoppuhr** (Runden). Beide liegen als JSON im Ordner Skill-Vorlagen und sind direkt in der App installierbar. Über „Natives Modul konfigurieren“ lassen sich eigene Varianten ohne Code erstellen.
 
 Der Speedtest ist eine bewusst gestartete Ausnahme zum Offline-Prinzip: Er kontaktiert die dokumentierten Cloudflare-Messendpunkte, sendet ausschließlich Testdaten, und der Server erhält deine IP-Adresse. Schnell ca. 2–3 MB, ausführlich ca. 20–25 MB plus HTTP/TLS-Overhead. Kein Tracking durch Kit. Die Werte sind HTTP-Schätzungen, keine garantierte Leitungsrate. Mobilfunk ist standardmäßig aus. Endpunkte: https://github.com/cloudflare/speedtest/blob/main/README.md. Kein externes SDK.
 
@@ -66,7 +66,7 @@ Offizielle Referenzen:
 
 Nur Favoriten, zuletzt geöffnete Werkzeuge und installierte Skill-Definitionen werden in den lokalen App-Einstellungen gespeichert. Inhaltseingaben bleiben in der jeweiligen Ansicht. Exporte liegen temporär bereit; beim Start werden über einen Tag alte Exportordner entfernt, sofern das Dateisystem die Erstellungszeit liefert. Keine Telemetrie, keine Analyse-SDKs, kein eigener Server.
 
-Die einzige absichtliche Netzwerkfunktion ist „Link prüfen“ beim Skill-Import. Sie lädt genau eine öffentliche GitHub-JSON-Datei über HTTPS. Kein automatischer Abruf, keine Redirects, keine privaten Repos oder Konten. GitHub erhält die üblichen Verbindungsdaten. Danach läuft der Skill offline. Teilen-Menü und gewählte Dateianbieter können unabhängig von Kit synchronisieren; wähle für rein lokale Exporte einen lokalen Dateispeicher.
+Absichtliche Netzwerkfunktionen: der bestätigte GitHub-Import (einzelne JSON-Datei oder direkter Ordnerinhalt) und der ausdrücklich gestartete Speedtest. Kein automatischer Abruf, keine Redirects, keine privaten Repos oder Konten. GitHub bzw. Cloudflare erhalten die üblichen Verbindungsdaten. Alle übrigen Skills laufen offline. Teilen-Menü und gewählte Dateianbieter können unabhängig von Kit synchronisieren; wähle für rein lokale Exporte einen lokalen Dateispeicher.
 
 ## Wichtige Einschränkungen
 

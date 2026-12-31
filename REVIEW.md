@@ -89,3 +89,11 @@ Mehrfachimport-Commit c0b8cd35329ab30a5d525618a8a883595a3c6f4d: statisches Revie
 - Abwärtskompatible v2-Manifest-Auswahl über eine typisierte Allowlist. Stoppuhr und Speedtest als optionale Beispiele, keine neu geladenen ausführbaren Programme. Native SwiftUI-Oberflächen, offen sichtbare Netzwerkfähigkeit.
 - Speedtest: ausdrücklicher Start, feste dokumentierte Cloudflare-Endpunkte, begrenzte Nutzdaten, HTTP-Antwortzeit statt ICMP-Ping, Upload optional, Mobilfunk standardmäßig deaktiviert, temporäre Daten und Abbruch bei Wechsel/Background. Kein Konto und keine App-Telemetrie; Cloudflare sieht IP-Adresse.
 - Statische Referenztests für v1/v2 und Mbit/s-Umrechnung; echte Netzwerkentfernung, Genauigkeit, Download-/Upload-Laufzeit und Geräte-UI nicht ausgeführt. Apple-SDK-Typprüfung über GitHub Actions vorgesehen.
+
+
+Modul-Commit 9f50a24f466a379e33dbc45376a1b3d839645e45: statisches Review (52998921234), iOS-26-Quelltypprüfung (52998921216) erfolgreich.
+
+## 1.2 – Abschlussreview
+
+- Visuelle Konfiguration der beiden Modultypen mit gemeinsamem Prüfen/Installieren-Ablauf; Zurück zur Quellenauswahl; Speedtest mit animiertem, klar als Messphase gekennzeichnetem Fortschrittsring und numerischem Ergebnis. Kein vorgetäuschter Live-Durchsatz.
+- Datenschutzbeschreibung und Dokumentation durchgehend auf expliziten GitHub-Import und Speedtest angepasst. Statische Prüfroutine erfolgreich. Vollständiger Build, UI, externer Dienst und echte Messwerte bleiben am iPad zu überprüfen.

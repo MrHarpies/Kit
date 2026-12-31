@@ -143,16 +143,24 @@ struct SpeedTestView: View {
         Form {
             Section {
                 VStack(spacing: 20) {
-                    Image(systemName: "speedometer")
-                        .font(.system(size: 64, weight: .light)).foregroundStyle(.tint)
-                        .symbolEffect(.bounce, value: reduceMotion ? false : result != nil)
-                        .accessibilityHidden(true)
+                    ZStack {
+                        Circle().stroke(Color.accentColor.opacity(0.13), lineWidth: 9)
+                        Circle().trim(from: 0, to: progress)
+                            .stroke(Color.accentColor.gradient, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Image(systemName: "speedometer")
+                            .font(.system(size: 51, weight: .light)).foregroundStyle(.tint)
+                            .symbolEffect(.bounce, value: reduceMotion ? false : result != nil)
+                    }
+                    .frame(width: 124, height: 124)
+                    .accessibilityHidden(true)
                     Text(result.map { $0.download.formatted(.number.precision(.fractionLength(1))) } ?? "–")
                         .font(.system(.largeTitle, design: .rounded).bold()).monospacedDigit()
                         .contentTransition(reduceMotion ? .identity : .numericText())
                     Text("Download · Mbit/s").foregroundStyle(.secondary)
                     ProgressView(value: progress).accessibilityLabel("Messfortschritt")
                     Text(phase).font(.subheadline).foregroundStyle(.secondary)
+                    if task != nil { Text("Messphase · \(Int(progress * 100)) %").font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
                 }
                 .padding(.vertical, 28).frame(maxWidth: .infinity)
                 if let result {

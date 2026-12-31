@@ -17,6 +17,8 @@ struct SkillInstallWizard: View {
     @State private var draft = VisualSkillDraft()
     @State private var phase: InstallPhase
     @State private var visual: Bool
+    @State private var moduleEditing = false
+    @State private var moduleDraft = ModuleSkillDraft()
     @State private var link = ""
     @State private var folderMode = false
     @State private var entries: [SkillImportEntry] = []
@@ -80,7 +82,9 @@ struct SkillInstallWizard: View {
         case .source: sourcePicker
         case .link: linkPicker
         case .editing:
-            if visual {
+            if moduleEditing {
+                ModuleSkillEditor(draft: $moduleDraft)
+            } else if visual {
                 VisualSkillEditor(draft: $draft)
             } else {
                 jsonEditor
@@ -106,6 +110,9 @@ struct SkillInstallWizard: View {
                     .padding(.bottom, 10)
                 sourceOption("Eigenen Skill erstellen", detail: "Schritt für Schritt, ohne Code", icon: "square.and.pencil") {
                     openEditor(text: "", visual: true)
+                }
+                sourceOption("Natives Modul konfigurieren", detail: "Speedtest oder Stoppuhr ohne Code", icon: "slider.horizontal.3") {
+                    moduleEditing = true; batchMode = false; changePhase(.editing)
                 }
                 sourceOption("Von GitHub importieren", detail: "Einzelne öffentliche JSON-Datei", icon: "link") {
                     folderMode = false; sourceError = ""; changePhase(.link)
@@ -172,7 +179,7 @@ struct SkillInstallWizard: View {
     }
 
     private func openEditor(text: String, visual: Bool) {
-        json = text; self.visual = visual; sourceError = ""; batchMode = false; changePhase(.editing)
+        json = text; self.visual = visual; moduleEditing = false; sourceError = ""; batchMode = false; changePhase(.editing)
     }
 
     @MainActor private func loadLink() {
@@ -281,8 +288,11 @@ struct SkillInstallWizard: View {
             ProgressView(value: phase == .editing ? 1.0 / 3.0 : 2.0 / 3.0)
                 .accessibilityLabel("Installationsfortschritt")
             HStack(spacing: 12) {
-                if phase == .review || phase == .batchReview {
-                    Button("Zurück") { changePhase(phase == .batchReview ? .source : .editing) }.buttonStyle(.glass)
+                if phase == .review || phase == .batchReview || (phase == .editing && request.chooseSource) {
+                    Button("Zurück") {
+                        if phase == .batchReview || phase == .editing { changePhase(.source) }
+                        else { changePhase(.editing) }
+                    }.buttonStyle(.glass)
                 }
                 Button {
                     if phase == .editing { check() }
@@ -362,7 +372,10 @@ struct SkillInstallWizard: View {
 
     private func check() {
         do {
-            let skill = try (visual ? draft.spec() : SkillSpec.parse(Data(json.utf8)))
+            let skill: SkillSpec
+            if moduleEditing { skill = try moduleDraft.spec() }
+            else if visual { skill = try draft.spec() }
+            else { skill = try SkillSpec.parse(Data(json.utf8)) }
             if let originalID = request.originalID, originalID != skill.id {
                 throw KitError.message("Beim Bearbeiten muss die Skill-ID unverändert bleiben.")
             }
@@ -472,6 +485,60 @@ private struct SkillInstallReview: View {
                 Section {
                     Label("Ein bereits installierter Skill mit derselben ID wird aktualisiert.", systemImage: "arrow.trianglehead.clockwise")
                         .foregroundStyle(.orange)
+                }
+            }
+        }
+    }
+}
+
+private struct ModuleSkillDraft {
+    let id = "module_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    var kind: SkillModule.Kind = .speedTest
+    var title = ""
+    var summary = ""
+    var profile: SpeedProfile = .quick
+    var upload = true
+    var lapLimit = 30
+
+    func spec() throws -> SkillSpec {
+        let module = kind == .speedTest
+            ? SkillModule(kind: kind, profile: profile, upload: upload)
+            : SkillModule(kind: kind, lapLimit: lapLimit)
+        let defaultSummary = kind == .speedTest ? "Download und HTTP-Latenz messen." : "Zeit und Runden lokal messen."
+        let result = SkillSpec(version: 2, id: id,
+                               title: title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? kind.title : title,
+                               summary: summary.isEmpty ? defaultSummary : summary,
+                               icon: kind == .speedTest ? "speedometer" : "stopwatch",
+                               fields: [], steps: nil, output: "", filename: nil, module: module)
+        return try SkillSpec.parse(JSONEncoder().encode(result))
+    }
+}
+
+private struct ModuleSkillEditor: View {
+    @Binding var draft: ModuleSkillDraft
+    var body: some View {
+        Form {
+            Section("Modultyp") {
+                Picker("Funktion", selection: $draft.kind) {
+                    Label("Speedtest", systemImage: "speedometer").tag(SkillModule.Kind.speedTest)
+                    Label("Stoppuhr", systemImage: "stopwatch").tag(SkillModule.Kind.stopwatch)
+                }
+                Text(draft.kind.disclosure).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Section("Darstellung") {
+                TextField(draft.kind.title, text: $draft.title)
+                    .accessibilityLabel("Name des Skills")
+                TextField("Optionale Beschreibung", text: $draft.summary, axis: .vertical)
+            }
+            Section("Konfiguration") {
+                if draft.kind == .speedTest {
+                    Picker("Voreinstellung", selection: $draft.profile) {
+                        ForEach(SpeedProfile.allCases) { Text($0.title).tag($0) }
+                    }
+                    Toggle("Upload standardmäßig aktiviert", isOn: $draft.upload)
+                    Text(draft.profile.dataLabel(upload: draft.upload)).foregroundStyle(.secondary)
+                } else {
+                    Stepper("Bis zu \(draft.lapLimit) Runden", value: $draft.lapLimit, in: 1...100)
                 }
             }
         }
