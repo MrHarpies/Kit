@@ -130,7 +130,7 @@ struct SkillInstallWizard: View {
                 sourceOption("Eigenen Skill erstellen", detail: "Schritt für Schritt, ohne Code", icon: "square.and.pencil") {
                     openEditor(text: "", visual: true)
                 }
-                sourceOption("Natives Modul konfigurieren", detail: "Speedtest oder Stoppuhr ohne Code", icon: "slider.horizontal.3") {
+                sourceOption("Natives Modul konfigurieren", detail: "Funktion und Voreinstellungen wählen", icon: "slider.horizontal.3") {
                     moduleEditing = true; batchMode = false; changePhase(.editing)
                 }
                 sourceOption("Von GitHub importieren", detail: "Einzelne öffentliche JSON-Datei", icon: "link") {
@@ -516,16 +516,18 @@ private struct ModuleSkillDraft {
     var profile: SpeedProfile = .quick
     var upload = true
     var lapLimit = 30
+    var parameter = 0
 
     func spec() throws -> SkillSpec {
         let module = kind == .speedTest
             ? SkillModule(kind: kind, profile: profile, upload: upload)
-            : SkillModule(kind: kind, lapLimit: lapLimit)
-        let defaultSummary = kind == .speedTest ? "Download und HTTP-Latenz messen." : "Zeit und Runden lokal messen."
+            : kind == .stopwatch ? SkillModule(kind: kind, lapLimit: lapLimit)
+            : SkillModule(kind: kind, parameter: kind.info.setting == nil ? nil : parameter)
+        let defaultSummary = kind.disclosure
         let result = SkillSpec(version: 2, id: id,
                                title: title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? kind.title : title,
                                summary: summary.isEmpty ? defaultSummary : summary,
-                               icon: kind == .speedTest ? "speedometer" : "stopwatch",
+                               icon: kind.info.icon,
                                fields: [], steps: nil, output: "", filename: nil, module: module)
         return try SkillSpec.parse(JSONEncoder().encode(result))
     }
@@ -537,9 +539,12 @@ private struct ModuleSkillEditor: View {
         Form {
             Section("Modultyp") {
                 Picker("Funktion", selection: $draft.kind) {
-                    Label("Speedtest", systemImage: "speedometer").tag(SkillModule.Kind.speedTest)
-                    Label("Stoppuhr", systemImage: "stopwatch").tag(SkillModule.Kind.stopwatch)
+                    ForEach(SkillModule.Kind.allCases, id: \.self) { kind in
+                        Label(kind.title, systemImage: kind.info.icon).tag(kind)
+                    }
                 }
+                .pickerStyle(.navigationLink)
+                .onChange(of: draft.kind) { _, kind in draft.parameter = kind.info.initial }
                 Text(draft.kind.disclosure).font(.subheadline).foregroundStyle(.secondary)
             }
             Section("Darstellung") {
@@ -554,8 +559,13 @@ private struct ModuleSkillEditor: View {
                     }
                     Toggle("Upload standardmäßig aktiviert", isOn: $draft.upload)
                     Text(draft.profile.dataLabel(upload: draft.upload)).foregroundStyle(.secondary)
-                } else {
+                } else if draft.kind == .stopwatch {
                     Stepper("Bis zu \(draft.lapLimit) Runden", value: $draft.lapLimit, in: 1...100)
+                } else if let setting = draft.kind.info.setting {
+                    Stepper("\(setting) · \(draft.parameter)", value: $draft.parameter, in: 1...draft.kind.info.maximum)
+                } else {
+                    Text("Weitere Optionen findest du im geöffneten Modul.").foregroundStyle(.secondary)
+
                 }
             }
         }

@@ -1,167 +1,273 @@
-import SwiftUI
 import Foundation
+import SwiftUI
 
 // An imported manifest selects a capability compiled into Kit, not downloaded executable code.
 struct SkillModule: Codable, Hashable {
-    enum Kind: String, Codable, Hashable {
-        case speedTest, stopwatch
-        var title: String { self == .speedTest ? "Internet-Speedtest" : "Stoppuhr" }
-        var disclosure: String {
-            switch self {
-            case .speedTest: "Kontaktiert Cloudflare erst nach Teststart; nutzt Testdaten und übermittelt deine IP-Adresse."
-            case .stopwatch: "Zeitmessung und Runden bleiben vollständig auf diesem Gerät."
-            }
-        }
+  enum Kind: String, Codable, Hashable, CaseIterable {
+    case speedTest, stopwatch
+    case pomodoro
+    case interval
+    case multiTimer
+    case track
+    case countdown
+    case world
+    case wheel
+    case counter
+    case metronome
+    case prompter
+    var info:
+      (title: String, icon: String, detail: String, setting: String?, initial: Int, maximum: Int)
+    {
+      switch self {
+      case .speedTest:
+        return (
+          "Internet-Speedtest", "speedometer",
+          "Kontaktiert Cloudflare nach Teststart und übermittelt deine IP-Adresse.", nil, 0, 0
+        )
+      case .stopwatch: return ("Stoppuhr", "stopwatch", "Zeit und Runden lokal messen.", nil, 0, 0)
+      case .pomodoro:
+        return ("Pomodoro", "timer", "Fokus und Pausen abwechseln.", "Fokus in Minuten", 25, 120)
+      case .interval:
+        return (
+          "Intervalltimer", "repeat", "Belastung und Erholung in Runden.", "Aktive Sekunden", 40,
+          3600
+        )
+      case .multiTimer:
+        return (
+          "Multitimer", "timer.square", "Mehrere Timer unabhängig starten.", "Minuten", 5, 720
+        )
+      case .track:
+        return (
+          "Zeiterfassung", "clock.badge.checkmark", "Projektzeiten auf diesem Gerät speichern.",
+          nil, 0, 0
+        )
+      case .countdown:
+        return (
+          "Countdown", "calendar.badge.clock", "Zeit bis zu einem Termin anzeigen.",
+          "Tage bis zum Ziel", 7, 3650
+        )
+      case .world: return ("Weltzeituhr", "globe", "Ortszeiten im Vergleich.", nil, 0, 0)
+      case .wheel:
+        return ("Zufallsrad", "circle.hexagongrid", "Eigene Optionen auslosen.", nil, 0, 0)
+      case .counter:
+        return (
+          "Klickzähler", "plusminus.circle", "Benannte Zähler lokal speichern.", "Schrittweite", 1,
+          1000
+        )
+      case .metronome:
+        return (
+          "Metronom", "metronome", "Tempo und Takt hören und fühlen.", "Schläge pro Minute", 100,
+          240
+        )
+      case .prompter:
+        return (
+          "Teleprompter", "text.alignleft", "Text automatisch laufen lassen.", "Punkte pro Sekunde",
+          30, 180
+        )
+      }
     }
-    let kind: Kind
-    var profile: SpeedProfile? = nil
-    var upload: Bool? = nil
-    var lapLimit: Int? = nil
+    var title: String { info.title }
+    var disclosure: String { info.detail }
+  }
+  let kind: Kind
+  var profile: SpeedProfile? = nil
+  var upload: Bool? = nil
+  var lapLimit: Int? = nil
 
-    func validate() throws {
-        switch kind {
-        case .speedTest:
-            guard lapLimit == nil else { throw KitError.message("Speedtest unterstützt kein Rundenlimit.") }
-        case .stopwatch:
-            guard profile == nil, upload == nil, (1...100).contains(lapLimit ?? 30) else {
-                throw KitError.message("Stoppuhr erwartet ein Rundenlimit von 1 bis 100.")
-            }
-        }
+  var parameter: Int? = nil
+  var value: Int { parameter ?? kind.info.initial }
+  func validate() throws {
+    if let parameter, parameter < 1 || parameter > kind.info.maximum {
+      throw KitError.message("Ungültige Modul-Einstellung.")
     }
+    switch kind {
+    case .speedTest:
+      guard lapLimit == nil else {
+        throw KitError.message("Speedtest unterstützt kein Rundenlimit.")
+      }
+    case .stopwatch:
+      guard profile == nil, upload == nil, (1...100).contains(lapLimit ?? 30) else {
+        throw KitError.message("Stoppuhr erwartet ein Rundenlimit von 1 bis 100.")
+      }
+    default:
+      guard profile == nil, upload == nil, lapLimit == nil else {
+        throw KitError.message("Diese Einstellungen gehören zu einem anderen Modul.")
+      }
+    }
+  }
 }
 
 struct SkillModuleView: View {
-    let skill: SkillSpec
-    let module: SkillModule
-    var body: some View {
-        switch module.kind {
-        case .speedTest: SpeedTestView(profile: module.profile ?? .quick, upload: module.upload ?? true)
-        case .stopwatch: StopwatchModuleView(limit: module.lapLimit ?? 30)
-        }
+  let skill: SkillSpec
+  let module: SkillModule
+  var body: some View {
+    switch module.kind {
+    case .speedTest: SpeedTestView(profile: module.profile ?? .quick, upload: module.upload ?? true)
+    case .stopwatch: StopwatchModuleView(limit: module.lapLimit ?? 30)
+    case .pomodoro: CycleClock(module: module)
+    case .interval: CycleClock(module: module)
+    case .multiTimer: MultiClock(minutes: module.value)
+    case .track: ProjectClock(key: skill.id)
+    case .countdown: DeadlineClock(key: skill.id, days: module.value)
+    case .world: WorldClock(key: skill.id)
+    case .wheel: ChoiceWheel()
+    case .counter: CounterBoard(key: skill.id, step: module.value)
+    case .metronome: BeatClock(bpm: module.value)
+    case .prompter: PromptScreen(speed: module.value)
     }
+  }
 }
 
 private struct StopwatchModuleView: View {
-    let limit: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var anchor: TimeInterval?
-    @State private var elapsed: TimeInterval = 0
-    @State private var laps: [TimeInterval] = []
-    private var running: Bool { anchor != nil }
-    private var durations: [TimeInterval] { laps.indices.map { laps[$0] - ($0 == 0 ? 0 : laps[$0 - 1]) } }
+  let limit: Int
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var anchor: TimeInterval?
+  @State private var elapsed: TimeInterval = 0
+  @State private var laps: [TimeInterval] = []
+  private var running: Bool { anchor != nil }
+  private var durations: [TimeInterval] {
+    laps.indices.map { laps[$0] - ($0 == 0 ? 0 : laps[$0 - 1]) }
+  }
 
-    private func current() -> TimeInterval {
-        elapsed + (anchor.map { max(0, ProcessInfo.processInfo.systemUptime - $0) } ?? 0)
+  private func current() -> TimeInterval {
+    elapsed + (anchor.map { max(0, ProcessInfo.processInfo.systemUptime - $0) } ?? 0)
+  }
+
+  var body: some View {
+    ScrollView {
+      VStack(spacing: 24) {
+        TimelineView(.animation(minimumInterval: 0.05, paused: !running)) { _ in
+          dial(time: current())
+        }
+        controls
+        if !laps.isEmpty {
+          lapTable
+        } else {
+          ContentUnavailableView(
+            "Noch keine Runden", systemImage: "flag.checkered",
+            description: Text(
+              "Tippe während der Messung auf „Runde“, um eine Zwischenzeit zu erfassen."))
+        }
+      }
+      .padding(22).frame(maxWidth: 680).frame(maxWidth: .infinity)
     }
+    .background(Color(uiColor: .systemGroupedBackground))
+    .animation(
+      reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.85), value: laps.count
+    )
+    .sensoryFeedback(.selection, trigger: running)
+    .sensoryFeedback(.impact, trigger: laps.count)
+  }
 
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                TimelineView(.animation(minimumInterval: 0.05, paused: !running)) { _ in
-                    dial(time: current())
-                }
-                controls
-                if !laps.isEmpty { lapTable }
-                else {
-                    ContentUnavailableView("Noch keine Runden", systemImage: "flag.checkered",
-                        description: Text("Tippe während der Messung auf „Runde“, um eine Zwischenzeit zu erfassen."))
-                }
+  private func dial(time: TimeInterval) -> some View {
+    VStack(spacing: 17) {
+      ZStack {
+        Circle().strokeBorder(Color.secondary.opacity(0.13), lineWidth: 1)
+        ForEach(0..<60) { index in
+          Capsule()
+            .fill(
+              index.isMultiple(of: 5)
+                ? Color.secondary.opacity(0.65) : Color.secondary.opacity(0.23)
+            )
+            .frame(width: index.isMultiple(of: 5) ? 2 : 1, height: index.isMultiple(of: 5) ? 11 : 5)
+            .offset(y: -104)
+            .rotationEffect(.degrees(Double(index) * 6))
+        }
+        Circle().trim(from: 0, to: time.truncatingRemainder(dividingBy: 60) / 60)
+          .stroke(Color.accentColor.gradient, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+          .rotationEffect(.degrees(-90)).padding(11)
+        VStack(spacing: 8) {
+          Image(systemName: "stopwatch").font(.title2).foregroundStyle(.secondary)
+          Text(format(time))
+            .font(.system(size: 38, weight: .light, design: .monospaced))
+            .monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
+          Text(running ? "Läuft" : time > 0 ? "Pausiert" : "Bereit")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(running ? Color.accentColor : Color.secondary)
+        }.padding(16)
+      }
+      .frame(width: 232, height: 232)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Verstrichene Zeit")
+      .accessibilityValue(format(time))
+      if running || time > 0 {
+        LabeledContent("Aktuelle Runde", value: format(time - (laps.last ?? 0)))
+          .monospacedDigit().font(.subheadline).padding(.horizontal, 22)
+      }
+    }
+    .padding(.vertical, 22)
+    .frame(maxWidth: .infinity)
+    .background(
+      Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 28))
+  }
+
+  private var controls: some View {
+    HStack(spacing: 14) {
+      Button {
+        if running {
+          elapsed = current()
+          anchor = nil
+        } else {
+          anchor = ProcessInfo.processInfo.systemUptime
+        }
+      } label: {
+        Label(
+          running ? "Stopp" : elapsed > 0 ? "Fortsetzen" : "Start",
+          systemImage: running ? "pause.fill" : "play.fill"
+        )
+        .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+      }.buttonStyle(.glassProminent).tint(running ? .orange : .accentColor)
+      Button {
+        if running {
+          laps.append(current())
+        } else {
+          elapsed = 0
+          laps = []
+        }
+      } label: {
+        Label(running ? "Runde" : "Reset", systemImage: running ? "flag" : "arrow.counterclockwise")
+          .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+      }.buttonStyle(.glass).disabled(running ? laps.count >= limit : elapsed == 0)
+    }
+  }
+
+  private var lapTable: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack {
+        Text("Runden").font(.title2.bold())
+        Spacer()
+        Text("\(laps.count) / \(limit)").font(.subheadline.monospacedDigit()).foregroundStyle(
+          .secondary)
+      }
+      VStack(spacing: 0) {
+        ForEach(Array(laps.indices.reversed()), id: \.self) { i in
+          let duration = durations[i]
+          let fastest = durations.count > 1 && duration == durations.min()
+          let slowest = durations.count > 1 && !fastest && duration == durations.max()
+          HStack {
+            VStack(alignment: .leading, spacing: 3) {
+              Text("Runde \(i + 1)").font(.headline)
+              if fastest || slowest {
+                Text(fastest ? "Schnellste" : "Langsamste").font(.caption)
+                  .foregroundStyle(fastest ? Color.green : Color.orange)
+              }
             }
-            .padding(22).frame(maxWidth: 680).frame(maxWidth: .infinity)
-        }
-        .background(Color(uiColor: .systemGroupedBackground))
-        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.85), value: laps.count)
-        .sensoryFeedback(.selection, trigger: running)
-        .sensoryFeedback(.impact, trigger: laps.count)
-    }
-
-    private func dial(time: TimeInterval) -> some View {
-        VStack(spacing: 17) {
-            ZStack {
-                Circle().strokeBorder(Color.secondary.opacity(0.13), lineWidth: 1)
-                ForEach(0..<60) { index in
-                    Capsule()
-                        .fill(index.isMultiple(of: 5) ? Color.secondary.opacity(0.65) : Color.secondary.opacity(0.23))
-                        .frame(width: index.isMultiple(of: 5) ? 2 : 1, height: index.isMultiple(of: 5) ? 11 : 5)
-                        .offset(y: -104)
-                        .rotationEffect(.degrees(Double(index) * 6))
-                }
-                Circle().trim(from: 0, to: time.truncatingRemainder(dividingBy: 60) / 60)
-                    .stroke(Color.accentColor.gradient, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90)).padding(11)
-                VStack(spacing: 8) {
-                    Image(systemName: "stopwatch").font(.title2).foregroundStyle(.secondary)
-                    Text(format(time))
-                        .font(.system(size: 38, weight: .light, design: .monospaced))
-                        .monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
-                    Text(running ? "Läuft" : time > 0 ? "Pausiert" : "Bereit")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(running ? Color.accentColor : Color.secondary)
-                }.padding(16)
+            Spacer()
+            VStack(alignment: .trailing, spacing: 3) {
+              Text(format(duration)).font(.body.monospacedDigit().weight(.medium))
+              Text("Gesamt " + format(laps[i])).font(.caption.monospacedDigit()).foregroundStyle(
+                .secondary)
             }
-            .frame(width: 232, height: 232)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Verstrichene Zeit")
-            .accessibilityValue(format(time))
-            if running || time > 0 {
-                LabeledContent("Aktuelle Runde", value: format(time - (laps.last ?? 0)))
-                    .monospacedDigit().font(.subheadline).padding(.horizontal, 22)
-            }
+          }.padding(14)
+          if i != 0 { Divider().padding(.leading, 14) }
         }
-        .padding(.vertical, 22)
-        .frame(maxWidth: .infinity)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 28))
+      }.background(
+        Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
     }
+  }
 
-    private var controls: some View {
-        HStack(spacing: 14) {
-            Button {
-                if running { elapsed = current(); anchor = nil }
-                else { anchor = ProcessInfo.processInfo.systemUptime }
-            } label: {
-                Label(running ? "Stopp" : elapsed > 0 ? "Fortsetzen" : "Start", systemImage: running ? "pause.fill" : "play.fill")
-                    .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
-            }.buttonStyle(.glassProminent).tint(running ? .orange : .accentColor)
-            Button {
-                if running { laps.append(current()) }
-                else { elapsed = 0; laps = [] }
-            } label: {
-                Label(running ? "Runde" : "Reset", systemImage: running ? "flag" : "arrow.counterclockwise")
-                    .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
-            }.buttonStyle(.glass).disabled(running ? laps.count >= limit : elapsed == 0)
-        }
-    }
-
-    private var lapTable: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("Runden").font(.title2.bold()); Spacer(); Text("\(laps.count) / \(limit)").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary) }
-            VStack(spacing: 0) {
-                ForEach(Array(laps.indices.reversed()), id: \.self) { i in
-                    let duration = durations[i]
-                    let fastest = durations.count > 1 && duration == durations.min()
-                    let slowest = durations.count > 1 && !fastest && duration == durations.max()
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Runde \(i + 1)").font(.headline)
-                            if fastest || slowest {
-                                Text(fastest ? "Schnellste" : "Langsamste").font(.caption)
-                                    .foregroundStyle(fastest ? Color.green : Color.orange)
-                            }
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 3) {
-                            Text(format(duration)).font(.body.monospacedDigit().weight(.medium))
-                            Text("Gesamt " + format(laps[i])).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        }
-                    }.padding(14)
-                    if i != 0 { Divider().padding(.leading, 14) }
-                }
-            }.background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
-        }
-    }
-
-    private func format(_ time: TimeInterval) -> String {
-        let cs = Int(max(0, time) * 100)
-        return String(format: "%02d:%02d.%02d", cs / 6000, (cs / 100) % 60, cs % 100)
-    }
+  private func format(_ time: TimeInterval) -> String {
+    let cs = Int(max(0, time) * 100)
+    return String(format: "%02d:%02d.%02d", cs / 6000, (cs / 100) % 60, cs % 100)
+  }
 }

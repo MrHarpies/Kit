@@ -28,7 +28,8 @@ struct SkillSpec: Codable, Identifiable, Hashable {
     let filename: String?
     var module: SkillModule? = nil
     var symbol: String {
-        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","calculator","cart","house","airplane","book","graduationcap","hammer","camera","checkmark.circle","folder","list.clipboard","curlybraces","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
+        if let module { return module.kind.info.icon }
+        return ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","calculator","cart","house","airplane","book","graduationcap","hammer","camera","checkmark.circle","folder","list.clipboard","curlybraces","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
     }
     func validate() throws {
         func validID(_ value: String) -> Bool { value.range(of: #"^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"#,options:.regularExpression) != nil }
