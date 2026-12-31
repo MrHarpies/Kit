@@ -205,74 +205,280 @@ struct KitRoot: View {
             }
     }
     func library(_ page: Destination, open: @escaping (Tool) -> Void) -> some View {
-        let list = page == .favorites ? favorites : page == .history ? history : Tool.allCases
-        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        let filtered = list.filter { query.isEmpty || ("\($0.name) \($0.subtitle)").localizedStandardContains(query) }
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                if page == .overview && query.isEmpty {
-                    if let recent = history.first {
-                        Button { open(recent) } label: {
-                            HStack(alignment: .center, spacing: 16) {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text("Zuletzt verwendet").font(.subheadline).foregroundStyle(.secondary)
-                                    Text(recent.name).font(.title2.bold())
-                                    Text(recent.subtitle).font(.subheadline).foregroundStyle(.secondary)
-                                }
-                                Spacer(minLength: 4)
-                                ToolGlyph(tool: recent, large: true)
-                            }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.background, in: RoundedRectangle(cornerRadius: 28))
-                        }.buttonStyle(SoftPress())
-                    }
-                    if !favorites.isEmpty {
-                        Text("Favoriten").font(.title2.bold())
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 106), spacing: 12)], spacing: 14) {
-                            ForEach(favorites) { tool in
-                                Button { open(tool) } label: {
-                                    VStack(spacing: 9) {
-                                        ToolGlyph(tool: tool, large: true)
-                                        Text(tool.name).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
-                                    }.frame(maxWidth: .infinity).padding(.vertical, 8)
-                                }.buttonStyle(SoftPress())
-                            }
-                        }
-                    }
-                }
-                if filtered.isEmpty {
-                    ContentUnavailableView(query.isEmpty ? "Noch nichts hier" : "Keine Treffer", systemImage: page.icon, description: Text(query.isEmpty ? "Öffne ein Werkzeug oder markiere es mit einem Stern." : "Versuche einen anderen Suchbegriff."))
-                }
-                ForEach(page == .overview ? ["Datum & Zeit", "Dokumente & Dateien", "Bilder & Gestaltung", "Text & Berechnungen"] : [page.rawValue], id: \.self) { category in
-                    let items = filtered.filter { page != .overview || $0.category == category }
-                    if !items.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            if page == .overview { Text(category).font(.title3.bold()) }
-                            VStack(spacing: 0) {
-                                ForEach(items) { tool in
-                                    Button { open(tool) } label: {
-                                        HStack(spacing: 14) {
-                                            ToolGlyph(tool: tool)
-                                            VStack(alignment: .leading, spacing: 3) {
-                                                Text(tool.name).font(.body.weight(.medium))
-                                                Text(tool.subtitle).font(.footnote).foregroundStyle(.secondary)
-                                            }
-                                            Spacer()
-                                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                                        }.padding(13).contentShape(Rectangle())
-                                    }.buttonStyle(SoftPress())
-                                    .contextMenu { Button(favorites.contains(tool) ? "Favorit entfernen" : "Favorit hinzufügen", systemImage: "star") { toggle(tool) } }
-                                    if tool != items.last { Divider().padding(.leading, 65) }
-                                }
-                            }.background(.background, in: RoundedRectangle(cornerRadius: 22))
-                        }
-                    }
-                }
-            }.frame(maxWidth: 760).padding(20).frame(maxWidth: .infinity)
+        KitLibraryView(
+            page: page,
+            favorites: favorites,
+            history: history,
+            search: $search,
+            onOpen: open,
+            onToggleFavorite: { tool in toggle(tool) },
+            onSettings: { settings = true }
+        )
+    }
+}
+
+// MARK: - Library components
+
+/// Keep each ViewBuilder small so Swift Playgrounds can resolve the view types
+/// independently, rather than inferring a single deeply nested ScrollView.
+private struct KitLibraryView: View {
+    let page: Destination
+    let favorites: [Tool]
+    let history: [Tool]
+    @Binding var search: String
+    let onOpen: (Tool) -> Void
+    let onToggleFavorite: (Tool) -> Void
+    let onSettings: () -> Void
+
+    private var query: String {
+        search.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var displayedTools: [Tool] {
+        let source: [Tool]
+        switch page {
+        case .overview: source = Tool.allCases
+        case .favorites: source = favorites
+        case .history: source = history
+        }
+        let term = query
+        guard !term.isEmpty else { return source }
+        return source.filter { tool in
+            let searchableText = tool.name + " " + tool.subtitle
+            return searchableText.localizedStandardContains(term)
+        }
+    }
+
+    private var sectionGroups: [LibraryToolGroup] {
+        let tools = displayedTools
+        if page != .overview {
+            return tools.isEmpty ? [] : [LibraryToolGroup(title: page.rawValue, tools: tools)]
+        }
+        let categories: [String] = [
+            "Datum & Zeit", "Dokumente & Dateien",
+            "Bilder & Gestaltung", "Text & Berechnungen"
+        ]
+        return categories.compactMap { category in
+            let items = tools.filter { $0.category == category }
+            guard !items.isEmpty else { return nil }
+            return LibraryToolGroup(title: category, tools: items)
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            libraryContent
+                .frame(maxWidth: 760)
+                .padding(20)
+                .frame(maxWidth: .infinity)
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(page == .overview ? "Kit" : page.rawValue)
         .searchable(text: $search, prompt: "Werkzeuge suchen")
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button("Einstellungen", systemImage: "ellipsis") { settings = true } } }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: onSettings) {
+                    Label("Einstellungen", systemImage: "ellipsis")
+                }
+            }
+        }
+    }
+
+    private var libraryContent: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            if page == .overview && query.isEmpty && (history.first != nil || !favorites.isEmpty) {
+                OverviewHighlights(recent: history.first, favorites: favorites, onOpen: onOpen)
+            }
+            if displayedTools.isEmpty {
+                LibraryEmptyState(page: page, isSearching: !query.isEmpty)
+            }
+            ForEach(sectionGroups) { group in
+                LibraryToolSection(
+                    group: group,
+                    showsHeading: page == .overview,
+                    favorites: favorites,
+                    onOpen: onOpen,
+                    onToggleFavorite: onToggleFavorite
+                )
+            }
+        }
+    }
+}
+
+private struct LibraryToolGroup: Identifiable {
+    let title: String
+    let tools: [Tool]
+    var id: String { title }
+}
+
+private struct LibraryEmptyState: View {
+    let page: Destination
+    let isSearching: Bool
+
+    var body: some View {
+        ContentUnavailableView(
+            isSearching ? "Keine Treffer" : "Noch nichts hier",
+            systemImage: page.icon,
+            description: Text(isSearching
+                ? "Versuche einen anderen Suchbegriff."
+                : "Öffne ein Werkzeug oder markiere es mit einem Stern.")
+        )
+    }
+}
+
+private struct OverviewHighlights: View {
+    let recent: Tool?
+    let favorites: [Tool]
+    let onOpen: (Tool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            if let recent {
+                RecentToolCard(tool: recent, onOpen: onOpen)
+            }
+            if !favorites.isEmpty {
+                FavoriteToolGrid(tools: favorites, onOpen: onOpen)
+            }
+        }
+    }
+}
+
+private struct RecentToolCard: View {
+    let tool: Tool
+    let onOpen: (Tool) -> Void
+
+    var body: some View {
+        Button(action: { onOpen(tool) }) {
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Zuletzt verwendet")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(tool.name)
+                        .font(.title2.bold())
+                    Text(tool.subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+                ToolGlyph(tool: tool, large: true)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(uiColor: .secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: 28))
+        }
+        .buttonStyle(SoftPress())
+    }
+}
+
+private struct FavoriteToolGrid: View {
+    let tools: [Tool]
+    let onOpen: (Tool) -> Void
+
+    private let columns: [GridItem] = [
+        GridItem(.adaptive(minimum: 106), spacing: 12)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Favoriten").font(.title2.bold())
+            LazyVGrid(columns: columns, spacing: 14) {
+                ForEach(tools) { tool in
+                    FavoriteToolTile(tool: tool, onOpen: onOpen)
+                }
+            }
+        }
+    }
+}
+
+private struct FavoriteToolTile: View {
+    let tool: Tool
+    let onOpen: (Tool) -> Void
+
+    var body: some View {
+        Button(action: { onOpen(tool) }) {
+            VStack(spacing: 9) {
+                ToolGlyph(tool: tool, large: true)
+                Text(tool.name)
+                    .font(.subheadline.weight(.medium))
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+        }
+        .buttonStyle(SoftPress())
+    }
+}
+
+private struct LibraryToolSection: View {
+    let group: LibraryToolGroup
+    let showsHeading: Bool
+    let favorites: [Tool]
+    let onOpen: (Tool) -> Void
+    let onToggleFavorite: (Tool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if showsHeading {
+                Text(group.title).font(.title3.bold())
+            }
+            rows
+        }
+    }
+
+    private var rows: some View {
+        VStack(spacing: 0) {
+            ForEach(group.tools) { tool in
+                LibraryToolRow(
+                    tool: tool,
+                    isFavorite: favorites.contains(tool),
+                    onOpen: onOpen,
+                    onToggleFavorite: onToggleFavorite
+                )
+                if tool.id != group.tools.last?.id {
+                    Divider().padding(.leading, 65)
+                }
+            }
+        }
+        .background(Color(uiColor: .secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 22))
+    }
+}
+
+private struct LibraryToolRow: View {
+    let tool: Tool
+    let isFavorite: Bool
+    let onOpen: (Tool) -> Void
+    let onToggleFavorite: (Tool) -> Void
+
+    var body: some View {
+        Button(action: { onOpen(tool) }) {
+            rowLabel
+        }
+        .buttonStyle(SoftPress())
+        .contextMenu {
+            Button(action: { onToggleFavorite(tool) }) {
+                Label(isFavorite ? "Favorit entfernen" : "Favorit hinzufügen",
+                      systemImage: "star")
+            }
+        }
+    }
+
+    private var rowLabel: some View {
+        HStack(spacing: 14) {
+            ToolGlyph(tool: tool)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tool.name).font(.body.weight(.medium))
+                Text(tool.subtitle).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(13)
+        .contentShape(Rectangle())
     }
 }
 

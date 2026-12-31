@@ -36,3 +36,9 @@ Alle drei geprüften Datei-Bäume wurden unverändert auf das private Repository
 | v0.3-review | 5a286ef2106368e4e387bdb19138dc2145d6d6ec | milestone/v0.3-review |
 
 Die GitHub-Actions-Prüfung wurde gestartet. Ein erfolgreicher CI-Lauf ist kein Ersatz für Swift-Kompilierung, Geräte- und Bedienbarkeitstests.
+
+## Fix: Swift-Playground-Compiler-Timeout (KitApp.swift)
+
+- Gemeldeter Fehler: SwiftUI-ScrollView der Werkzeugübersicht ist zu komplex für den Typechecker (Zeile 211 im früheren Stand).
+- Bibliothek, Highlights, Favoriten-Grid, Gruppen und Zeilen in getrennte View-Typen aufgeteilt; Filterung und Gruppierung explizit typisiert, Standardhintergrund als konkrete Systemfarbe festgelegt. Navigation, Favoriten, Suche und Design beibehalten.
+- Lokale statische Prüfung und git diff --check erfolgreich. Neuer optionaler iOS-Compiler-Workflow mit Apple-SDK (initial einmal automatisch, danach manuell). Ergebnis des echten Typechecks und der iPad-Ausführung noch offen.
