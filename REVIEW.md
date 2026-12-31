@@ -49,3 +49,12 @@ Die GitHub-Actions-Prüfung wurde gestartet. Ein erfolgreicher CI-Lauf ist kein 
 - Skill-Verwaltung in Einstellungen; native Werkzeuge ein-/ausblendbar, JSON-Skills bearbeitbar/löschbar, Vorlagen ausblendbar. Eine Installationsansicht mit Validierung, Vorschau, Fortschritt, Ergebnis und Wiederholung ohne Verlust der Eingabe.
 - Lokale Statistik zählt Werkzeugaufrufe, nicht Eingaben/Ergebnisse.
 - Statisches Review: scripts/review.py erfolgreich; iOS-SDK-Quelltypprüfung per Actions bei Swift-Änderungen vorgesehen. UI-, Laufzeit- und Device-Tests bleiben offen.
+
+
+## 1.1 – Passwort-Interaktion und Übergabe
+
+- Verdeckte Passwörter mit horizontaler, interaktiver Enthüllung und alternativem Anzeigen-Button; bei neuem Passwort und inaktiver Szene erneut verdeckt. Keine Klartext-Ansicht im verdeckten Zustand. Bestehende lokale Zwischenablage mit Ablaufzeit beibehalten; QR-Tool unverändert.
+- Review: Zustandswechsel, Rücksetzung, Reduce Motion, VoiceOver-Alternative und unveränderte Zufallserzeugung statisch überprüft. Statische Prüfroutine erfolgreich. Bedienung, Haptik, Datenschutz der App-Umschalter-Vorschau und visuelle Ergebnisse am iPad bleiben zu testen.
+- Dokumentation und Regressionstestplan aktualisiert.
+
+Die erste 1.1-Änderung (bfa2a0170dc822450029e5365504fd539db455d0) hat beide GitHub-Actions-Prüfungen bestanden: statisches Review (52995845390) und echte Swift-Quelltypprüfung mit iOS-26-Simulator-SDK (52995845302). Kein vollständiger Paketbuild oder Gerätetest.

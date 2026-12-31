@@ -29,7 +29,7 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 | Bilder | JPEG, PNG, HEIC; Kantenlänge und Qualität |
 | Metadaten | ImageIO-Eigenschaften lesen, neu gerendertes Bild ohne ursprüngliche GPS/EXIF/IPTC-Daten |
 | Text | Zeichen, Wörter, Zeilen, Groß-/Kleinschreibung, Leerraum, Sortierung, positionsbasierter Vergleich |
-| Passwort | Zufallszeichen, Länge und Gruppen, lokale Zwischenablage mit Ablaufzeit |
+| Passwort | Zufallszeichen, Länge und Gruppen, Wisch-Enthüllung und lokale Zwischenablage mit Ablaufzeit |
 | Farben | HEX/RGB/HSL, Tonpalette, WCAG-Kontrast |
 | Einheiten | Länge, Fläche, Gewicht, Volumen, Temperatur und Datenmengen |
 | Entwicklung | JSON formatieren/minifizieren, Base64-UTF-8, SHA-256/SHA-512, URL-Encoding, UUID |
@@ -38,9 +38,15 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 | Scanner | VisionKit-Kamera, Bilder, lokale Vision-Texterkennung, PDF oder TXT |
 | Skills | Lokale JSON-Datei oder GitHub-Link, Prüfung, Installation, Ausführung, Vorlagen und visueller Editor |
 
+## Verwaltung (Version 1.1)
+
+Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
+
+Passwörter bleiben nach der Generierung verdeckt, bis du horizontal wischst oder die barrierefreie Anzeigetaste nutzt. Du kannst sie wieder verbergen; beim Verlassen der aktiven App werden sie verdeckt. Der QR-Code bleibt unverändert.
+
 ## Design
 
-Native NavigationSplitView auf breiten Geräten, TabView auf kompakten Geräten. SF Symbols, Systemfarben, SwiftUI-Formulare, Dark Mode, adaptive Schrift und native Menü-/Picker-/Teilen-Oberflächen. Echte iOS-26-Materialien mit GlassEffectContainer, glassEffect(.regular.interactive()), .glass und .glassProminent. Inhaltsflächen bleiben matt und ruhig. Symbol Effects (Bounce, Wiggle, Rotate, Pulse), federnde Druckeffekte, Haptik und Ergebnisübergänge reagieren auf Interaktionen. Keine Endlosanimationen. Bei wesentlichen Icon-Effekten und Druckanimationen wird Reduce Motion berücksichtigt; die Systemanimationen/Picker und einzelne Spring-Übergänge verbleiben und sollten am Gerät überprüft werden. Eigenständiges Design; keine Kopie einer einzelnen Apple-App. Das App-Icon ist das App-Playground-Platzhaltersymbol Stern.
+Native NavigationSplitView auf breiten Geräten, TabView auf kompakten Geräten. SF Symbols, Systemfarben, SwiftUI-Formulare, Dark Mode, adaptive Schrift und native Menü-/Picker-/Teilen-Oberflächen. Echte iOS-26-Materialien mit GlassEffectContainer, glassEffect(.regular.interactive()), .glass und .glassProminent. Inhaltsflächen bleiben matt und ruhig. Gezielte SF-Symbol-Effekte, federnde Druckeffekte, Haptik und Ergebnisübergänge reagieren auf Interaktionen. Keine Endlosanimationen. Bei wesentlichen Icon-Effekten und Druckanimationen wird Reduce Motion berücksichtigt; die Systemanimationen/Picker und einzelne Spring-Übergänge verbleiben und sollten am Gerät überprüft werden. Eigenständiges Design; keine Kopie einer einzelnen Apple-App. Das App-Icon ist das App-Playground-Platzhaltersymbol Stern.
 
 Offizielle Referenzen:
 - https://developer.apple.com/design/human-interface-guidelines/materials

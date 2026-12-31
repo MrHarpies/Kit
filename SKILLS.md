@@ -2,7 +2,7 @@
 
 ## Einen Skill benutzen
 
-Kit → Skills → JSON-Datei importieren oder öffentlichen GitHub-Link einfügen. Link prüfen → native Installationsvorschau → Installieren. Ein Skill erscheint unter „Installiert“. Tippe ihn an, fülle die Felder aus und führe ihn aus. Die Ausgabe lässt sich kopieren, teilen und – bei definiertem Dateinamen – als Datei sichern.
+Kit → Einstellungen (Zahnrad) → Skills verwalten → JSON-Datei importieren oder öffentlichen GitHub-Link einfügen. Inhalt bearbeiten → Prüfen → Installieren (im selben Fenster). Ein Skill erscheint in der Seitenleiste unter „Eigene Skills“ und in der Übersicht/Suche. Tippe ihn an, fülle die Felder aus und führe ihn aus. In der Skill-Verwaltung können installierte Skills über das Menü bearbeitet (ID unverändert) oder gelöscht werden; Vorlagen lassen sich ausblenden und wieder einblenden. Eine Installation mit bestehender ID aktualisiert den Skill nach der Vorschau. Die Ausgabe lässt sich kopieren, teilen und – bei definiertem Dateinamen – als Datei sichern.
 
 GitHub: Lade eine der beigefügten Vorlagen in ein öffentliches Repository hoch. Kopiere den Link zur JSON-Datei (github.com/.../blob/.../datei.json) oder die unveränderte Raw-URL (raw.githubusercontent.com/.../datei.json). Bei Branch-Namen mit Schrägstrichen nutze Raw. Kit verlangt HTTPS, die Dateiendung .json und maximal 64 KB; Umleitungen werden abgelehnt. Kein automatischer Abruf.
 

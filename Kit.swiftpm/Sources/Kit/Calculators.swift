@@ -49,6 +49,7 @@ struct PasswordTool: View {
     @State private var digits = true
     @State private var symbols = true
     @State private var output = ""
+    @State private var generation = UUID()
     @State private var error = ""
     var body: some View {
         Form {
@@ -63,7 +64,7 @@ struct PasswordTool: View {
                 RunButton(title: "Passwort generieren", symbol: "lock.rotation") { generate() }
                 ErrorRow(message: error)
             }
-            if !output.isEmpty { Section("Passwort") { CopyResult(value: output, sensitive: true) } }
+            if !output.isEmpty { Section("Passwort") { PasswordRevealCard(value: output).id(generation) } }
             Section { Text("Zufällige Auswahl mit dem systemeigenen Zufallszahlengenerator. Kopierte Passwörter bleiben nur 60 Sekunden lokal in der Zwischenablage.").font(.footnote).foregroundStyle(.secondary) }
         }
     }
@@ -76,7 +77,88 @@ struct PasswordTool: View {
         var candidate: [Character]
         repeat { candidate = (0..<length).compactMap { _ in pool.randomElement(using: &rng) } }
         while !groups.allSatisfy({ group in candidate.contains { group.contains($0) } })
-        output = String(candidate); error = ""
+        output = String(candidate); generation = UUID(); error = ""
+    }
+}
+
+// An original reveal interaction: a concealed panel responds to horizontal
+// movement, then reveals the password. An ordinary accessible button is always available.
+private struct PasswordRevealCard: View {
+    let value: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isRevealed = false
+    @GestureState private var dragDistance: CGFloat = 0
+
+    private var progress: Double { min(1, Double(abs(dragDistance) / 100)) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if isRevealed {
+                CopyResult(value: value, sensitive: true)
+                    .privacySensitive()
+                Button("Passwort verbergen", systemImage: "eye.slash") { setRevealed(false) }
+                    .buttonStyle(.borderless)
+            } else {
+                concealedPanel
+                Button("Passwort anzeigen", systemImage: "eye") { setRevealed(true) }
+                    .buttonStyle(.borderless)
+            }
+        }
+        .padding(.vertical, 6)
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { isRevealed = false }
+        }
+        .sensoryFeedback(.selection, trigger: isRevealed)
+    }
+
+    private var concealedPanel: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                ForEach(0..<8, id: \.self) { index in
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.7 - 0.4 * progress))
+                        .frame(width: 8, height: 8)
+                        .offset(x: reduceMotion ? 0 : dragDistance * CGFloat(index + 1) / 36)
+                        .scaleEffect(reduceMotion ? 1 : 1 - CGFloat(progress) * 0.25)
+                }
+            }
+            .accessibilityHidden(true)
+            Label("Zum Enthüllen wischen", systemImage: "hand.draw")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            ProgressView(value: progress)
+                .tint(.accentColor)
+                .accessibilityHidden(true)
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, minHeight: 116)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 12)
+                .updating($dragDistance) { gesture, state, _ in
+                    if abs(gesture.translation.width) > abs(gesture.translation.height) {
+                        state = max(-100, min(100, gesture.translation.width))
+                    }
+                }
+                .onEnded { gesture in
+                    if abs(gesture.translation.width) >= 100 &&
+                        abs(gesture.translation.width) > abs(gesture.translation.height) {
+                        setRevealed(true)
+                    }
+                }
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Passwort verdeckt")
+        .accessibilityHint("Nutze die Taste Passwort anzeigen, um es zu lesen.")
+    }
+
+    private func setRevealed(_ revealed: Bool) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.76)) {
+            isRevealed = revealed
+        }
     }
 }
 

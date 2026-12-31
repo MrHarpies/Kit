@@ -32,3 +32,18 @@ Status: Quellcode-Review und statische Prüfungen am Erstellungsrechner. **Keine
 | Exporte | „Datei teilen“ → in Dateien sichern | gültiger Dateiname mit Endung, Datei lässt sich öffnen |
 
 Hinweis: Die Prüfungen der iOS-26-Design-APIs und Camera-Capability beruhen auf Apple-/Playground-Dokumentation und statischer Durchsicht. Der GitHub-Link-Import wurde nicht tatsächlich gegen eine öffentliche Skill-Datei ausgeführt. Die beigelegten JSON-Dateien können direkt offline importiert werden.
+
+
+## Regressionstests Version 1.1 (am Gerät noch offen)
+
+| Bereich | Aktion | Erwartung |
+|---|---|---|
+| iPad | Sidebar nach unten scrollen, verschiedene Fenstergrößen | Keine überlagernden Einstellungen; Zahnrad im Detail/Übersicht |
+| Skills | Vorlage installieren, zwischen Kalender und installiertem Skill wechseln | Kein blockierendes Runner-Sheet, Skill sofort sichtbar |
+| Skills | Eigene Skills suchen, favorisieren, öffnen, entfernen | Alle Listen zeigen nur verfügbare Skills |
+| Skills | Fehlerhafte JSON-Eingabe prüfen, zurück, korrigieren, installieren | Rotes Kreuz mit konkretem Fehler, Eingaben bleiben; grüner Haken nach erfolgreichem Speichern |
+| Skills | Skill bearbeiten, ID verändern, erneut prüfen | ID-Wechsel abgewiesen; erfolgreiches Update mit ursprünglicher ID |
+| Werkzeuge | Ausblenden / Wiederherstellen | Native Einträge in allen Bibliotheksansichten ausgeblendet/wieder da |
+| Statistik | Zwei Werkzeuge öffnen, App neu starten, Statistik zurücksetzen | Dauerhafte lokale Zählung und definierter Reset |
+| Passwort | Generieren, wischen, anzeigen, verbergen, neu generieren, App verlassen | Kein Klartext bis zur Enthüllung; erneutes Verbergen |
+| Barrierefreiheit | VoiceOver, Dynamic Type, Reduce Motion | Anzeigetaste ohne Geste nutzbar; kein zwingender Animationseffekt |
