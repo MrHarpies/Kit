@@ -125,3 +125,10 @@ Katalog-Commit d6df647e498b7bb63d8ca91aa0112655256084ea: statisches Review (5300
 
 - Dezimalstunden werden zunächst auf ganze Gesamtminuten gerundet; Sekunden werden vor Zerlegung gerundet, sodass 59,9 Sekunden korrekt zur nächsten Minute übergehen. Windows-CRLF wird vor Zeilenoperationen vereinheitlicht. Stoppuhr-Visualisierung pausiert bei gestoppter Uhr, statt unnötig weiter zu aktualisieren.
 - Referenzprüfungen erfolgreich, zusätzliche echte Swift-Regressionstests für die drei Randfälle. 
+
+## 1.4 – Native Suche, Sidebar-Interaktion und Installer
+
+- Apple HIG „Searching“ und SwiftUI-Dokumentation zu SearchFieldPlacement.sidebar und ToolbarDefaultItemKind.search geprüft. Selbstgebautes Textfeld entfernt; NavigationSplitView nutzt die native Suche im Sidebar-Kontext und DefaultToolbarItem für die untere Werkzeugleiste. System passt Darstellung an Fenster und SDK an; tatsächliche Position am iPad offen.
+- Sidebar-Ordner direkt mit nativen Kontextmenüs, DisclosureGroup, Drag-and-drop und EditMode organisierbar. Native Reihenfolge und Gruppierung sind getrennte Modi; Drag auf Skill gruppiert zwei Skills, Drag auf Ordner verschiebt Inhalt, Ordner auf Ordner verschachtelt bis fünf Ebenen. Zyklusverhinderung, lokale Reihenfolge, Klappzustand und alte Ordnerdaten beibehalten, Löschen verschiebt Inhalte eine Ebene nach oben.
+- Installationsabschluss: kein überflüssiger Fortschrittsbalken mehr; Ergebnis-Haken und Fertig-Taste bleiben. Fehleransicht hat Fehlergrund und Wiederholung ohne Balken.
+- Statisches Review erfolgreich; zusätzliche Swift-Datenmodelltests für Migrationsdaten, Gruppierung, verschachteltes Löschen, Zyklus und Reihenfolge. Gesten, native Suchposition und Layout müssen auf dem iPad tatsächlich bedient werden.

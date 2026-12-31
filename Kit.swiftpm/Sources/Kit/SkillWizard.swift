@@ -352,9 +352,6 @@ struct SkillInstallWizard: View {
                     }
                 }
                 Spacer()
-                ProgressView(value: phase == .success ? 1.0 : failedDuringInstall ? 2.0 / 3.0 : 1.0 / 3.0)
-                    .tint(phase == .success ? .green : phase == .failure ? .red : .white)
-                    .accessibilityLabel("Installationsfortschritt")
                 if phase == .success {
                     Button { dismiss() } label: {
                         Text("Fertig").font(.headline).frame(maxWidth: .infinity, minHeight: 50)

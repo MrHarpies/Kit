@@ -133,6 +133,9 @@ struct KitRoot: View {
     @AppStorage("kit.hiddenTools.v1") private var hiddenTools = ""
     @AppStorage("kit.usage.v1") private var usageData = Data()
     @AppStorage("kit.skillFolders.v1") private var folderData = Data()
+    @AppStorage("kit.sidebarOrder.v1") private var rootOrderData = Data()
+    @AppStorage("kit.collapsedFolders.v1") private var collapsedData = Data()
+    @State private var sidebarEditMode: EditMode = .inactive
     @State private var destination: Destination = .overview
     @State private var selectionID: String?
     @State private var presentedItem: LibraryItem?
@@ -217,6 +220,9 @@ struct KitRoot: View {
                 }
             }
         }
+        .onChange(of: search) { _, value in
+            if !value.isEmpty { sidebarEditMode = .inactive }
+        }
         .onChange(of: allTools.map(\.id)) { _, ids in
             if let selectionID, !ids.contains(selectionID) { self.selectionID = nil }
             folderData = SkillFolders.cleaned(folderData, installed: Set(SkillStorage.decode(storedSkills).map(\.id)))
@@ -235,6 +241,7 @@ struct KitRoot: View {
                 }
             }
         }
+        .searchable(text: $search, placement: .sidebar, prompt: "Werkzeuge suchen")
     }
 
     private var sidebar: some View {
@@ -248,37 +255,9 @@ struct KitRoot: View {
                     .accessibilityAddTraits(destination == item && selectionID == nil ? .isSelected : [])
                 }
             }
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Werkzeuge suchen", text: $search)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .accessibilityLabel("Werkzeuge suchen")
-                if !search.isEmpty {
-                    Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                        .buttonStyle(.plain).accessibilityLabel("Suche löschen")
-                }
-            }
-            .padding(9)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-            .listRowBackground(Color.clear)
-            if !folders.isEmpty || !customTools.isEmpty {
-                Section("Eigene Skills") {
-                    ForEach(folders) { folder in
-                        let items = tools(in: folder)
-                        if search.isEmpty || !items.isEmpty {
-                            if search.isEmpty {
-                                DisclosureGroup {
-                                    ForEach(items) { item in sidebarRow(item) }
-                                } label: { Label(folder.name, systemImage: "folder") }
-                            } else {
-                                Label(folder.name, systemImage: "folder").foregroundStyle(.secondary)
-                                ForEach(items) { item in sidebarRow(item) }
-                            }
-                        }
-                    }
-                    ForEach(unassignedSkills.filter(matches)) { item in sidebarRow(item) }
-                }
-            }
+            SkillSidebarSection(folderData: $folderData, rootOrderData: $rootOrderData,
+                                expandedData: $collapsedData, editMode: $sidebarEditMode,
+                                tools: customTools, search: search, selectionID: selectionID, onOpen: open)
             Section("Werkzeuge") {
                 ForEach(nativeTools.filter(matches)) { item in sidebarRow(item) }
             }
@@ -287,6 +266,13 @@ struct KitRoot: View {
             }
         }
         .listStyle(.sidebar)
+        .environment(\.editMode, $sidebarEditMode)
+        .toolbar {
+            DefaultToolbarItem(kind: .search, placement: .bottomBar)
+            if sidebarEditMode.isEditing {
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { sidebarEditMode = .inactive } }
+            }
+        }
         .navigationTitle("Kit")
         .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 340)
     }
@@ -401,7 +387,13 @@ private struct KitLibraryView: View {
         let assigned = Set(folders.flatMap(\.skillIDs))
         let folderGroups = folders.compactMap { folder -> LibraryToolGroup? in
             let items = tools.filter { item in item.id.hasPrefix("skill:") && folder.skillIDs.contains(String(item.id.dropFirst(6))) }
-            return items.isEmpty ? nil : LibraryToolGroup(title: folder.name, tools: items, key: "folder:" + folder.id.uuidString)
+            var names = [folder.name]
+            var parent = folder.parentID
+            var seen: Set<UUID> = [folder.id]
+            while let id = parent, seen.insert(id).inserted, let ancestor = folders.first(where: { $0.id == id }) {
+                names.insert(ancestor.name, at: 0); parent = ancestor.parentID
+            }
+            return items.isEmpty ? nil : LibraryToolGroup(title: names.joined(separator: " / "), tools: items, key: "folder:" + folder.id.uuidString)
         }
         return folderGroups + categories.compactMap { category in
             let items = tools.filter { $0.category == category && !($0.id.hasPrefix("skill:") && assigned.contains(String($0.id.dropFirst(6)))) }

@@ -5,6 +5,8 @@ struct SkillFolder: Codable, Identifiable, Hashable {
     let id: UUID
     var name: String
     var skillIDs: [String] = []
+    var parentID: UUID? = nil
+    var childOrder: [String]? = nil
 }
 
 enum SkillFolders {
@@ -24,6 +26,114 @@ enum SkillFolders {
         save(folders, to: &result)
         return result
     }
+    static func parent(of folderID: UUID, in folders: [SkillFolder]) -> UUID? {
+        folders.first { $0.id == folderID }?.parentID
+    }
+
+    static func depth(_ folderID: UUID?, in folders: [SkillFolder]) -> Int {
+        var current = folderID
+        var visited = Set<UUID>()
+        while let id = current {
+            guard visited.insert(id).inserted else { return 100 }
+            current = parent(of: id, in: folders)
+        }
+        return visited.count
+    }
+
+    static func descendants(of id: UUID, in folders: [SkillFolder]) -> Set<UUID> {
+        var found: Set<UUID> = [id]
+        var pending = [id]
+        while let next = pending.popLast() {
+            for child in folders where child.parentID == next && found.insert(child.id).inserted {
+                pending.append(child.id)
+            }
+        }
+        return found
+    }
+
+    static func movingFolder(_ id: UUID, into target: UUID?, in data: Data) -> Data? {
+        var folders = decode(data)
+        guard let index = folders.firstIndex(where: { $0.id == id }),
+              target == nil || folders.contains(where: { $0.id == target }) else { return nil }
+        let subtree = descendants(of: id, in: folders)
+        if let target, subtree.contains(target) { return nil }
+        let subtreeDepth = subtree.map { depth($0, in: folders) - depth(id, in: folders) }.max() ?? 0
+        guard depth(target, in: folders) + 1 + subtreeDepth <= 5 else { return nil }
+        folders[index].parentID = target
+        var result = data
+        save(folders, to: &result)
+        return result
+    }
+
+    static func creating(name: String, parent: UUID?, in data: Data) -> (Data, UUID)? {
+        var folders = decode(data)
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean.count <= 60, folders.count < 50,
+              depth(parent, in: folders) < 5,
+              parent == nil || folders.contains(where: { $0.id == parent }),
+              !folders.contains(where: { $0.parentID == parent && $0.name.localizedCaseInsensitiveCompare(clean) == .orderedSame }) else { return nil }
+        let id = UUID()
+        folders.append(SkillFolder(id: id, name: clean, parentID: parent))
+        var result = data
+        save(folders, to: &result)
+        return (result, id)
+    }
+
+    static func grouping(_ source: String, with target: String, in data: Data) -> (Data, UUID)? {
+        guard source != target else { return nil }
+        let folders = decode(data)
+        let parent = folders.first { $0.skillIDs.contains(target) }?.id
+        var name = "Neuer Ordner"
+        var suffix = 2
+        while folders.contains(where: { $0.parentID == parent && $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }) {
+            name = "Neuer Ordner \(suffix)"; suffix += 1
+        }
+        guard let (created, id) = creating(name: name, parent: parent, in: data) else { return nil }
+        return (move(source, to: id, in: move(target, to: id, in: created)), id)
+    }
+
+    static func removingFolder(_ id: UUID, in data: Data) -> Data {
+        var folders = decode(data)
+        guard let removed = folders.first(where: { $0.id == id }) else { return data }
+        folders.removeAll { $0.id == id }
+        for i in folders.indices {
+            if folders[i].parentID == id { folders[i].parentID = removed.parentID }
+            if folders[i].id == removed.parentID {
+                for skill in removed.skillIDs where !folders[i].skillIDs.contains(skill) {
+                    folders[i].skillIDs.append(skill)
+                }
+            }
+        }
+        var result = data
+        save(folders, to: &result)
+        return result
+    }
+
+    static func ordered(_ ids: [String], preferred: [String]) -> [String] {
+        let eligible = Set(ids)
+        var seen = Set<String>()
+        return (preferred + ids).filter { eligible.contains($0) && seen.insert($0).inserted }
+    }
+
+    static func nodeIDs(parent: UUID?, installed: [String], data: Data, rootOrder: [String]) -> [String] {
+        let folders = decode(data)
+        let folderIDs = folders.filter { $0.parentID == parent }.map { "folder:" + $0.id.uuidString }
+        let owners = Set(folders.flatMap(\.skillIDs))
+        let folder = folders.first { $0.id == parent }
+        let skillIDs = (parent == nil ? installed.filter { !owners.contains($0) } : (folder?.skillIDs ?? []).filter { installed.contains($0) }).map { "skill:" + $0 }
+        return ordered(folderIDs + skillIDs, preferred: parent == nil ? rootOrder : folder?.childOrder ?? [])
+    }
+
+    static func setOrder(_ ids: [String], parent: UUID?, data: Data, rootOrder: [String]) -> (Data, [String]) {
+        guard let parent else { return (data, ids) }
+        var folders = decode(data)
+        guard let index = folders.firstIndex(where: { $0.id == parent }) else { return (data, rootOrder) }
+        folders[index].childOrder = ids
+        var result = data
+        save(folders, to: &result)
+        return (result, rootOrder)
+    }
+
     static func cleaned(_ data: Data, installed: Set<String>) -> Data {
         var folders = decode(data)
         for i in folders.indices { folders[i].skillIDs.removeAll { !installed.contains($0) } }
@@ -85,7 +195,7 @@ struct SkillFoldersView: View {
                     } label: {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(folder.name).font(.headline)
+                                Text(String(repeating: "› ", count: max(0, SkillFolders.depth(folder.id, in: folders) - 1)) + folder.name).font(.headline)
                                 Text("\(folder.skillIDs.filter { id in skills.contains { $0.id == id } }.count) Skills").font(.subheadline).foregroundStyle(.secondary)
                             }
                         } icon: { Image(systemName: "folder.fill").foregroundStyle(.blue) }
@@ -117,9 +227,9 @@ struct SkillFoldersView: View {
             Button("Abbrechen", role: .cancel) {}
         }
         .alert("Ordner löschen?", isPresented: Binding(get: { deleteFolder != nil }, set: { if !$0 { deleteFolder = nil } }), presenting: deleteFolder) { folder in
-            Button("Ordner löschen", role: .destructive) { update(folders.filter { $0.id != folder.id }); deleteFolder = nil }
+            Button("Ordner löschen", role: .destructive) { folderData = SkillFolders.removingFolder(folder.id, in: folderData); deleteFolder = nil }
             Button("Abbrechen", role: .cancel) { deleteFolder = nil }
-        } message: { _ in Text("Die Skills bleiben installiert und erscheinen wieder unter „Eigene Skills“.") }
+        } message: { _ in Text("Die Skills bleiben installiert. Inhalte und Unterordner werden eine Ebene nach oben verschoben.") }
     }
 
     private func update(_ next: [SkillFolder]) {

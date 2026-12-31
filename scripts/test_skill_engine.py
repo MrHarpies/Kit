@@ -44,6 +44,21 @@ for group in grouped.values {
     storage = try SkillStorage.installBatch(group.map(\.skill), in: storage)
 }
 try require(SkillStorage.decode(storage).count == 100, "Batch storage count")
+
+let legacy = Data("[{\"id\":\"00000000-0000-0000-0000-000000000001\",\"name\":\"Legacy\",\"skillIDs\":[\"old\"]}]".utf8)
+try require(SkillFolders.decode(legacy).first?.name == "Legacy" && SkillFolders.decode(legacy).first?.parentID == nil, "Legacy folder migration")
+let (rootData, rootID) = SkillFolders.creating(name: "Root", parent: nil, in: Data())!
+let (nestedData, nestedID) = SkillFolders.creating(name: "Nested", parent: rootID, in: rootData)!
+try require(SkillFolders.movingFolder(rootID, into: nestedID, in: nestedData) == nil, "Folder cycle rejected")
+let assigned = SkillFolders.move("first", to: rootID, in: SkillFolders.move("second", to: nestedID, in: nestedData))
+let removed = SkillFolders.removingFolder(rootID, in: assigned)
+try require(SkillFolders.decode(removed).first?.parentID == nil && SkillFolders.decode(removed).first?.skillIDs == ["second"], "Delete parent preserves nested folder")
+let (groupedData, groupID) = SkillFolders.grouping("first", with: "second", in: assigned)!
+let group = SkillFolders.decode(groupedData).first { $0.id == groupID }!
+try require(group.parentID == nestedID && Set(group.skillIDs) == ["first", "second"], "Grouping and nested membership")
+let firstOrder = SkillFolders.nodeIDs(parent: groupID, installed: ["first","second"], data: groupedData, rootOrder: [])
+let reordered = SkillFolders.setOrder(Array(firstOrder.reversed()), parent: groupID, data: groupedData, rootOrder: [])
+try require(SkillFolders.nodeIDs(parent: groupID, installed: ["first","second"], data: reordered.0, rootOrder: []) == Array(firstOrder.reversed()), "Persisted reorder")
 let sample = catalog[0].skill
 storage = try SkillStorage.install(sample, in: storage, editing: sample.id)
 try require(SkillStorage.decode(storage).count == 100, "Replace not duplicate")
