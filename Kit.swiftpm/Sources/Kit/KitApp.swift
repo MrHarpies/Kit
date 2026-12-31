@@ -68,13 +68,13 @@ enum Tool: String, CaseIterable, Identifiable {
     }
     var tint: Color {
         switch self {
-        case .calendar, .pdf: .red
-        case .qr, .contact, .time: .blue
-        case .image, .color: .purple
-        case .password, .text: .green
-        case .units, .archive: .orange
-        case .developer: .indigo
-        case .metadata, .scanner: .teal
+        case .calendar, .pdf: Color(uiColor: .systemRed)
+        case .qr, .contact, .time: Color(uiColor: .systemBlue)
+        case .image, .color: Color(uiColor: .systemPurple)
+        case .password, .text: Color(uiColor: .systemGreen)
+        case .units, .archive: Color(uiColor: .systemOrange)
+        case .developer: Color(uiColor: .systemIndigo)
+        case .metadata, .scanner: Color(uiColor: .systemTeal)
         }
     }
     var category: String {
@@ -117,10 +117,19 @@ enum LibraryItem: Identifiable, Equatable {
         switch self { case .native(let tool): tool.symbol; case .custom(let skill): skill.symbol }
     }
     var tint: Color {
-        switch self { case .native(let tool): tool.tint; case .custom: .indigo }
+        switch self { case .native(let tool): tool.tint; case .custom: Color(uiColor: .systemIndigo) }
     }
     var category: String {
         switch self { case .native(let tool): tool.category; case .custom: "Eigene Skills" }
+    }
+}
+
+extension View {
+    func sidebarSelection(_ selected: Bool) -> some View {
+        self
+            .foregroundStyle(selected ? Color.accentColor : Color.primary)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .listRowBackground(selected ? Color.accentColor.opacity(0.14) : nil)
     }
 }
 
@@ -228,7 +237,9 @@ struct KitRoot: View {
                         Label(item.rawValue, systemImage: item.icon)
                             .foregroundStyle(destination == item && selectionID == nil ? Color.accentColor : Color.primary)
                     }
-                    .accessibilityAddTraits(destination == item && selectionID == nil ? .isSelected : [])
+                    .sidebarSelection(destination == item && selectionID == nil)
+                    .keyboardShortcut(item == .overview ? "1" : item == .favorites ? "2" : "3", modifiers: .command)
+                    .help(item.rawValue)
                 }
             }
             SkillSidebarSection(folderData: $folderData, rootOrderData: $rootOrderData,
@@ -244,7 +255,9 @@ struct KitRoot: View {
         .listStyle(.sidebar)
         .environment(\.editMode, $sidebarEditMode)
         .toolbar {
-            DefaultToolbarItem(kind: .search, placement: .bottomBar)
+            if !ProcessInfo.processInfo.isiOSAppOnMac {
+                DefaultToolbarItem(kind: .search, placement: .bottomBar)
+            }
             if sidebarEditMode.isEditing {
                 ToolbarItem(placement: .confirmationAction) { Button("Fertig") { sidebarEditMode = .inactive } }
             }
@@ -258,7 +271,7 @@ struct KitRoot: View {
             Label(item.name, systemImage: item.symbol)
                 .foregroundStyle(selectionID == item.id ? Color.accentColor : Color.primary)
         }
-        .accessibilityAddTraits(selectionID == item.id ? .isSelected : [])
+        .sidebarSelection(selectionID == item.id)
     }
 
     private var compactView: some View {
@@ -413,7 +426,7 @@ private struct KitLibraryView: View {
     private var libraryBody: some View {
         ScrollView {
             libraryContent
-                .frame(maxWidth: 760)
+                .frame(maxWidth: sizeClass == .regular ? 1120 : 760)
                 .padding(20)
                 .frame(maxWidth: .infinity)
         }
@@ -572,8 +585,10 @@ private struct LibraryToolSection: View {
         }
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var rows: some View {
-        VStack(spacing: 0) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 900 : 350), spacing: 12)], spacing: 10) {
             ForEach(group.tools) { tool in
                 LibraryToolRow(
                     tool: tool,
@@ -581,13 +596,11 @@ private struct LibraryToolSection: View {
                     onOpen: onOpen,
                     onToggleFavorite: onToggleFavorite
                 )
-                if tool.id != group.tools.last?.id {
-                    Divider().padding(.leading, 65)
-                }
+                .frame(maxHeight: .infinity)
+                .background(Color(uiColor: .secondarySystemGroupedBackground),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
-        .background(Color(uiColor: .secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 22))
     }
 }
 
@@ -602,6 +615,10 @@ private struct LibraryToolRow: View {
             rowLabel
         }
         .buttonStyle(SoftPress())
+        .hoverEffect(.highlight)
+        .accessibilityAction(named: Text(isFavorite ? "Favorit entfernen" : "Favorit hinzufügen")) {
+            onToggleFavorite(tool)
+        }
         .contextMenu {
             Button(action: { onToggleFavorite(tool) }) {
                 Label(isFavorite ? "Favorit entfernen" : "Favorit hinzufügen",
@@ -618,9 +635,10 @@ private struct LibraryToolRow: View {
                 Text(tool.subtitle).font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
-            Image(systemName: "chevron.right")
+            Image(systemName: isFavorite ? "star.fill" : "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(isFavorite ? Color(uiColor: .systemOrange) : Color(uiColor: .tertiaryLabel))
+                .accessibilityHidden(true)
         }
         .padding(13)
         .contentShape(Rectangle())

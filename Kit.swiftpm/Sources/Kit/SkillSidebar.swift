@@ -225,7 +225,7 @@ private struct SidebarBranch: View {
                             .foregroundStyle(selectionID == item.id ? Color.accentColor : Color.primary)
                     }
                 }
-                .accessibilityAddTraits(selectionID == item.id ? .isSelected : [])
+                .sidebarSelection(selectionID == item.id)
                 .contextMenu {
                     if parent != nil && !searching { Button("Aus Ordner verschieben", systemImage: "arrow.up.to.line") { onMoveToRoot(id) } }
                     orderActions(id)
