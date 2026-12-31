@@ -118,3 +118,10 @@ Wiki-Commit 0c07e57c0419a2b069c46f4671062bacd72fe22f: statisches Review (5300164
 
 - 100 tatsächlich implementierte und kuratierte deklarative Workflows in 10 Kategorien, jeder mit Beispielwert und Erwartungswert. Alle Manifestdateien und der eingebettete App-Katalog werden reproduzierbar generiert. Suchbarer Katalog, einzelne Installation oder Auswahl je Kategorie, 250 lokale Installationen möglich.
 - Zusätzliche begrenzte Text-, Zahlen- und Kodierungsoperationen, keine Netzfunktionen, keine fremde Codeausführung. Statische Prüfroutine und unabhängige Referenztests für alle 100 erfolgreich; Manifestparität zwischen Repo und eingebettetem Katalog erfolgreich. Neue CI-Stufe führt den echten Swift-Engine-Code und Ordnerzustände auf macOS aus. iPad-Benutzertests offen.
+
+Katalog-Commit d6df647e498b7bb63d8ca91aa0112655256084ea: statisches Review (53002655376), iOS-26-Quelltypprüfung und echte Ausführung der Swift-Engine/Folders-Tests auf macOS (53002655294, Job 164112466469) erfolgreich. Alle 100 Beispielausgaben, Speicherung von 100 Skills, Ordnerbewegung/Bereinigung sowie Null-Divisor wurden tatsächlich ausgeführt.
+
+## 1.3 – Randfall-Review
+
+- Dezimalstunden werden zunächst auf ganze Gesamtminuten gerundet; Sekunden werden vor Zerlegung gerundet, sodass 59,9 Sekunden korrekt zur nächsten Minute übergehen. Windows-CRLF wird vor Zeilenoperationen vereinheitlicht. Stoppuhr-Visualisierung pausiert bei gestoppter Uhr, statt unnötig weiter zu aktualisieren.
+- Referenzprüfungen erfolgreich, zusätzliche echte Swift-Regressionstests für die drei Randfälle. 

@@ -2,7 +2,7 @@
   "version": 1,
   "id": "kit_hours_minutes",
   "title": "Dezimalstunden in Stunden und Minuten",
-  "summary": "Dezimaldauer auf ganze Minuten abrunden.",
+  "summary": "Dezimaldauer auf ganze Minuten runden.",
   "icon": "clock",
   "fields": [
     {
@@ -14,33 +14,42 @@
   ],
   "steps": [
     {
-      "id": "h",
-      "op": "floor",
-      "args": [
-        "{{hours}}"
-      ]
-    },
-    {
-      "id": "fraction",
-      "op": "subtract",
-      "args": [
-        "{{hours}}",
-        "{{h}}"
-      ]
-    },
-    {
       "id": "raw",
       "op": "multiply",
       "args": [
-        "{{fraction}}",
+        "{{hours}}",
         "60"
       ]
     },
     {
-      "id": "m",
+      "id": "total",
+      "op": "round",
+      "args": [
+        "{{raw}}",
+        "0"
+      ]
+    },
+    {
+      "id": "ratio",
+      "op": "divide",
+      "args": [
+        "{{total}}",
+        "60"
+      ]
+    },
+    {
+      "id": "h",
       "op": "floor",
       "args": [
-        "{{raw}}"
+        "{{ratio}}"
+      ]
+    },
+    {
+      "id": "m",
+      "op": "remainder",
+      "args": [
+        "{{total}}",
+        "60"
       ]
     },
     {

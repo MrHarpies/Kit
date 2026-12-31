@@ -63,6 +63,15 @@ do {
 } catch let e as KitError {
     try require(e.localizedDescription.contains("Division durch null"), "Wrong division-by-zero behavior: " + e.localizedDescription)
 }
+let timeSkill = catalog.first { $0.skill.id == "kit_hours_minutes" }!.skill
+let timeResult = try timeSkill.render(["hours":"1.2"])
+try require(timeResult == "1 h 12 min", "Decimal-hour regression: " + timeResult)
+let secondSkill = catalog.first { $0.skill.id == "kit_seconds_duration" }!.skill
+let secondResult = try secondSkill.render(["seconds":"59.9"])
+try require(secondResult == "1 min 0 s", "Seconds rollover regression: " + secondResult)
+let lineSkill = catalog.first { $0.skill.id == "kit_linecount" }!.skill
+let lines = try lineSkill.render(["source":"A\r\nB"])
+try require(lines == "2", "CRLF line count regression: " + lines)
 print("PASS: actual Swift engine executed 100 catalog fixtures, checked parity, batch storage, folder movement/cleanup, and zero divisor")
 '''
 with tempfile.TemporaryDirectory() as tmp:

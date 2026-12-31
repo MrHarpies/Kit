@@ -57,7 +57,7 @@ private struct StopwatchModuleView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                TimelineView(.periodic(from: .now, by: 0.05)) { _ in
+                TimelineView(.animation(minimumInterval: 0.05, paused: !running)) { _ in
                     dial(time: current())
                 }
                 controls

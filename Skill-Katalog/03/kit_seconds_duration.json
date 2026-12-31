@@ -2,7 +2,7 @@
   "version": 1,
   "id": "kit_seconds_duration",
   "title": "Sekunden in Min:Sek",
-  "summary": "Sekundenzahl als Minuten und Sekunden.",
+  "summary": "Sekundenzahl auf ganze Sekunden runden und in Minuten und Sekunden aufteilen.",
   "icon": "clock",
   "fields": [
     {
@@ -14,10 +14,18 @@
   ],
   "steps": [
     {
+      "id": "total",
+      "op": "round",
+      "args": [
+        "{{seconds}}",
+        "0"
+      ]
+    },
+    {
       "id": "ratio",
       "op": "divide",
       "args": [
-        "{{seconds}}",
+        "{{total}}",
         "60"
       ]
     },
@@ -32,7 +40,7 @@
       "id": "secondsleft",
       "op": "remainder",
       "args": [
-        "{{seconds}}",
+        "{{total}}",
         "60"
       ]
     },

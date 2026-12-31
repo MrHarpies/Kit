@@ -94,6 +94,9 @@ struct SkillSpec: Codable, Identifiable, Hashable {
                 return try a.map { guard let n = Double($0.replacingOccurrences(of:",",with:".")),n.isFinite else { throw KitError.message("Zahl erwartet: \($0)") }; return n }
             }
             let value: String
+            func lines(_ text: String) -> [String] {
+                text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: .newlines)
+            }
             switch step.op {
             case "add","subtract","multiply","divide":
                 let n = try numbers(2)
@@ -111,12 +114,12 @@ struct SkillSpec: Codable, Identifiable, Hashable {
                 value = String(step.op == "floor" ? floor(n) : step.op == "ceil" ? ceil(n) : abs(n))
             case "length": value = String(a[0].count)
             case "wordCount": value = String(a[0].split(whereSeparator: \.isWhitespace).count)
-            case "lineCount": value = String(a[0].isEmpty ? 0 : a[0].components(separatedBy: .newlines).count)
-            case "sortLines": value = a[0].components(separatedBy: .newlines).sorted().joined(separator: "\n")
+            case "lineCount": value = String(a[0].isEmpty ? 0 : lines(a[0]).count)
+            case "sortLines": value = lines(a[0]).sorted().joined(separator: "\n")
             case "uniqueLines":
                 var seen = Set<String>()
-                value = a[0].components(separatedBy: .newlines).filter { seen.insert($0).inserted }.joined(separator: "\n")
-            case "nonemptyLines": value = a[0].components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: "\n")
+                value = lines(a[0]).filter { seen.insert($0).inserted }.joined(separator: "\n")
+            case "nonemptyLines": value = lines(a[0]).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: "\n")
             case "normalizeSpace": value = a[0].split(whereSeparator: \.isWhitespace).joined(separator: " ")
             case "slug":
                 let normalized = a[0].folding(options: [.diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased()

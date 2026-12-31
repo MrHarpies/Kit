@@ -32,8 +32,8 @@ Alle Definitionen sind lokal ausführbare Skill-Workflows. Im Repository liegen 
 ## 03 Datum & Zeit
 
 - [Minuten in Dezimalstunden](03/kit_minutes_hours.json) — Zeit für Stundenzettel umrechnen.
-- [Dezimalstunden in Stunden und Minuten](03/kit_hours_minutes.json) — Dezimaldauer auf ganze Minuten abrunden.
-- [Sekunden in Min:Sek](03/kit_seconds_duration.json) — Sekundenzahl als Minuten und Sekunden.
+- [Dezimalstunden in Stunden und Minuten](03/kit_hours_minutes.json) — Dezimaldauer auf ganze Minuten runden.
+- [Sekunden in Min:Sek](03/kit_seconds_duration.json) — Sekundenzahl auf ganze Sekunden runden und in Minuten und Sekunden aufteilen.
 - [Schichtdauer](03/kit_shift.json) — Differenz zweier Dezimalzeiten am selben Tag, abzüglich Pause.
 - [Wochenstunden](03/kit_weekly_hours.json) — Gleich lange Arbeitstage hochrechnen.
 - [Feierabend rechnerisch](03/kit_finish_hour.json) — Beginn plus Dauer und Pause (Dezimalstunden).
