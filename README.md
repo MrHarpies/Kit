@@ -2,6 +2,10 @@
 
 Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liquid Glass und installierbaren, deklarativen Skills.
 
+## Wiki
+
+[Kit-Handbuch im Repository](Wiki/Home.md) · In der App unter **Einstellungen → Hilfe & Wiki** vollständig offline verfügbar.
+
 ## Start
 
 1. ZIP in der Dateien-App sichern und entpacken.

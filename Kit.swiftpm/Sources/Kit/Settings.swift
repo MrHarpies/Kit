@@ -59,6 +59,9 @@ struct KitSettingsView: View {
                     Label("Nutzungsstatistik", systemImage: "chart.bar.xaxis")
                 }
             }
+            Section("Hilfe") {
+                NavigationLink { KitWikiView() } label: { Label("Hilfe & Wiki", systemImage: "book.closed") }
+            }
             Section("Datenschutz") {
                 Label("Verarbeitung auf diesem Gerät", systemImage: "iphone")
                 Text("Favoriten, Verlauf, installierte Skills und die Anzahl der Werkzeugaufrufe werden lokal gespeichert. Eingaben, Passwörter und Ergebnisse werden nicht für die Statistik erfasst. Nur bei ausdrücklich gestartetem GitHub-Import oder Speedtest wird eine Netzwerkverbindung aufgebaut. Der Speedtest kontaktiert Cloudflare; der Anbieter erhält deine IP-Adresse.")

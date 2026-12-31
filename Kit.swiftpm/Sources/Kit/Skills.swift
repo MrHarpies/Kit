@@ -194,6 +194,7 @@ struct SkillsTool: View {
             addSection
             Section {
                 NavigationLink { SkillFoldersView(stored: $stored) } label: { Label("Ordner verwalten", systemImage: "folder") }
+                NavigationLink { KitWikiView() } label: { Label("Wie erstelle ich Skills?", systemImage: "book.closed") }
             }
             installedSection
             templatesSection

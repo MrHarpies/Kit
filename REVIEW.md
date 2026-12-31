@@ -103,3 +103,10 @@ Modul-Commit 9f50a24f466a379e33dbc45376a1b3d839645e45: statisches Review (529989
 - Werkzeug-Suche sitzt auf regulären iPad-Layouts in der Sidebar und filtert native und eigene Skills, auch bei geöffnetem Werkzeug. Kompakte Geräte behalten die native Suche im Werkzeugbereich.
 - Eigene Skill-Ordner lokal gespeichert: erstellen, umbenennen, zuordnen, verschieben und löschen ohne Skill-Verlust. Ordner in Übersicht/Sidebar, Favoriten und Verlauf verwenden weiterhin dieselben Skill-IDs. Ein Skill maximal in einem Ordner, keine Verschachtelung.
 - Stoppuhr mit Zifferblatt, adaptiven Glass-Bedienelementen, Zwischen- und Gesamtzeit, schnellster/langsamster Runde und monotonic clock. Statische Prüfroutine bestanden; echte Bedienbarkeit, kleine Fenster, VoiceOver und Laufzeit am iPad offen.
+
+## 1.3 – Wiki und Offline-Hilfe
+
+- Versioniertes Repository-Wiki mit verlinkten Kapiteln, Anleitung, Beispielmanifest, Import, Ordnern, nativen Modulen und Datenschutz/Fehlerbehebung. Die Offline-Hilfe in der App ist durchsuchbar und bietet kopierbare JSON-Beispiele.
+- Statisches Review erfolgreich; Geräteprüfung Navigation, Suchfunktion und Kopieren offen.
+
+Navigation-Commit f54dd275c348f20df2cc9bd22d99881ac8929437: statisches Review (53001338554), iOS-26-Quelltypprüfung (53001338633) erfolgreich.
