@@ -45,10 +45,6 @@ struct KitSettingsView: View {
                 } label: {
                     Label("Skills verwalten", systemImage: "puzzlepiece.extension")
                 }
-                NavigationLink { SkillCatalogView(stored: $storedSkills) } label: { Label("Skill-Katalog", systemImage: "square.grid.3x3.fill") }
-                NavigationLink {
-                    SkillFoldersView(stored: $storedSkills)
-                } label: { Label("Skill-Ordner", systemImage: "folder") }
                 NavigationLink {
                     NativeToolsSettings(hiddenTools: $hiddenTools)
                 } label: {
@@ -71,7 +67,18 @@ struct KitSettingsView: View {
                 Button("Favoriten zurücksetzen") { favoriteIDs = "calendar,qr,pdf,color" }
             }
             Section("Über Kit") {
-                LabeledContent("Version", value: "1.4")
+                VStack(alignment: .leading, spacing: 12) {
+                    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+                    Label(version.map { "Kit " + $0 } ?? "Kit", systemImage: "sparkles")
+                        .font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    Text("Neu in dieser Version").font(.headline)
+                    Label("Öffne den Katalog und die Skill-Ordner direkt aus dem Wiki.", systemImage: "book")
+                    Label("Unter „Skills verwalten“ findest du jetzt alle Skill-Einstellungen.", systemImage: "puzzlepiece.extension")
+                    Label("In breiten Fenstern zeigt die Übersicht mehrere Werkzeuge nebeneinander.", systemImage: "rectangle.split.2x1")
+                }
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 6)
             }
         }
         .navigationTitle("Einstellungen")
