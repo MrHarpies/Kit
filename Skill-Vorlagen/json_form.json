@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "json_form",
+  "title": "Formular als JSON",
+  "summary": "Strukturierte Eingaben als JSON exportieren.",
+  "icon": "doc.text",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Titel",
+      "type": "text"
+    },
+    {
+      "id": "notes",
+      "label": "Notizen",
+      "type": "multiline"
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "type": "choice",
+      "choices": [
+        "Offen",
+        "Fertig"
+      ],
+      "initial": "Offen"
+    }
+  ],
+  "steps": [
+    {
+      "id": "t",
+      "op": "jsonEscape",
+      "args": [
+        "{{title}}"
+      ]
+    },
+    {
+      "id": "n",
+      "op": "jsonEscape",
+      "args": [
+        "{{notes}}"
+      ]
+    },
+    {
+      "id": "s",
+      "op": "jsonEscape",
+      "args": [
+        "{{status}}"
+      ]
+    }
+  ],
+  "output": "{\n  \"title\": {{t}},\n  \"notes\": {{n}},\n  \"status\": {{s}}\n}\n",
+  "filename": "Formular.json"
+}

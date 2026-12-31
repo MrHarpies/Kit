@@ -10,7 +10,7 @@ struct KitApp: App {
 }
 
 enum Tool: String, CaseIterable, Identifiable {
-    case calendar, qr, contact, pdf, image, metadata, text, password, color, units, developer, archive, time, scanner
+    case calendar, qr, contact, pdf, image, metadata, text, password, color, units, developer, archive, time, scanner, skills
     var id: String { rawValue }
     var name: String {
         switch self {
@@ -28,6 +28,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .archive: "ZIP-Archiv"
         case .time: "Datum & Zeit"
         case .scanner: "Scanner & OCR"
+        case .skills: "Skills"
         }
     }
     var subtitle: String {
@@ -46,6 +47,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .archive: "Dateien lokal bündeln"
         case .time: "Zeitstempel, Zeitzonen und Differenzen"
         case .scanner: "Dokumente und Text erfassen"
+        case .skills: "Neue lokale Werkzeuge hinzufügen"
         }
     }
     var symbol: String {
@@ -64,6 +66,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .archive: "archivebox"
         case .time: "clock"
         case .scanner: "document.viewfinder"
+        case .skills: "puzzlepiece.extension"
         }
     }
     var tint: Color {
@@ -75,6 +78,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .units, .archive: .orange
         case .developer: .indigo
         case .metadata, .scanner: .teal
+        case .skills: .indigo
         }
     }
     var category: String {
@@ -82,7 +86,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .calendar, .time: "Datum & Zeit"
         case .contact, .pdf, .archive, .scanner: "Dokumente & Dateien"
         case .image, .metadata, .qr, .color: "Bilder & Gestaltung"
-        case .text, .developer, .units, .password: "Text & Berechnungen"
+        case .text, .developer, .units, .password, .skills: "Text & Berechnungen"
         }
     }
 }
@@ -170,7 +174,7 @@ struct KitRoot: View {
                 Form {
                     Section("Datenschutz") {
                         Label("Verarbeitung auf diesem Gerät", systemImage: "iphone")
-                        Text("Kit speichert Favoriten und den Werkzeugverlauf lokal. Exporte liegen temporär bereit. Es gibt keine Netzwerkfunktionen.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Kit speichert Favoriten, den Werkzeugverlauf und installierte Skills lokal. Nur beim ausdrücklich gestarteten GitHub-Import wird eine Netzwerkverbindung aufgebaut. Exporte liegen temporär bereit.").font(.footnote).foregroundStyle(.secondary)
                     }
                     Section {
                         Button("Verlauf löschen", role: .destructive) { historyIDs = "" }
@@ -332,6 +336,7 @@ struct ToolScreen: View {
         case .archive: ArchiveTool()
         case .time: TimeTool()
         case .scanner: ScannerTool()
+        case .skills: SkillsTool()
         }
     }
 }

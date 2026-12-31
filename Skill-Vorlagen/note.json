@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "note",
+  "title": "Notizexport",
+  "summary": "Eine formatierte Notiz als Markdown speichern.",
+  "icon": "doc.text",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Titel",
+      "type": "text",
+      "initial": "Meine Notiz"
+    },
+    {
+      "id": "body",
+      "label": "Inhalt",
+      "type": "multiline"
+    }
+  ],
+  "output": "# {{title}}\n\n{{body}}\n",
+  "filename": "Notiz.md"
+}

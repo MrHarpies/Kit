@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "total",
+  "title": "Preisrechner",
+  "summary": "Menge und Einzelpreis berechnen.",
+  "icon": "number",
+  "fields": [
+    {
+      "id": "amount",
+      "label": "Menge",
+      "type": "number",
+      "initial": "1"
+    },
+    {
+      "id": "price",
+      "label": "Einzelpreis",
+      "type": "number",
+      "initial": "9.99"
+    }
+  ],
+  "steps": [
+    {
+      "id": "gross",
+      "op": "multiply",
+      "args": [
+        "{{amount}}",
+        "{{price}}"
+      ]
+    },
+    {
+      "id": "total",
+      "op": "round",
+      "args": [
+        "{{gross}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Gesamtpreis: {{total}} €",
+  "filename": "Preis.txt"
+}

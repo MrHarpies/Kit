@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "checklist",
+  "title": "Checkliste",
+  "summary": "Erstellt eine kurze Markdown-Checkliste.",
+  "icon": "checklist",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Titel",
+      "type": "text",
+      "initial": "Meine Checkliste"
+    },
+    {
+      "id": "one",
+      "label": "Aufgabe 1",
+      "type": "text"
+    },
+    {
+      "id": "two",
+      "label": "Aufgabe 2",
+      "type": "text"
+    },
+    {
+      "id": "three",
+      "label": "Aufgabe 3",
+      "type": "text"
+    }
+  ],
+  "output": "# {{title}}\n\n- [ ] {{one}}\n- [ ] {{two}}\n- [ ] {{three}}\n",
+  "filename": "Checkliste.md"
+}

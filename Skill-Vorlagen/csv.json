@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "csv_contact",
+  "title": "CSV-Kontakt",
+  "summary": "Kontaktzeile für Tabellen exportieren.",
+  "icon": "list.bullet",
+  "fields": [
+    {
+      "id": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "id": "email",
+      "label": "E-Mail",
+      "type": "text"
+    }
+  ],
+  "steps": [
+    {
+      "id": "n",
+      "op": "csvEscape",
+      "args": [
+        "{{name}}"
+      ]
+    },
+    {
+      "id": "e",
+      "op": "csvEscape",
+      "args": [
+        "{{email}}"
+      ]
+    }
+  ],
+  "output": "Name,E-Mail\r\n{{n}},{{e}}\r\n",
+  "filename": "Kontakt.csv"
+}
