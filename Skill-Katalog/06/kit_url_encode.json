@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_url_encode",
+  "title": "URL-Parameter kodieren",
+  "summary": "Einzelnen URL-Parameter prozentkodieren.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Hallo Welt"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "urlEncode",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "kit_tile_count",
+  "title": "Fliesenbedarf",
+  "summary": "Fläche pro Fliese plus Verschnitt und Aufrundung.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "area",
+      "label": "Fläche m²",
+      "type": "number",
+      "initial": "9"
+    },
+    {
+      "id": "tile",
+      "label": "Fliesenfläche m²",
+      "type": "number",
+      "initial": "0.25"
+    },
+    {
+      "id": "waste",
+      "label": "Verschnitt %",
+      "type": "number",
+      "initial": "10"
+    }
+  ],
+  "steps": [
+    {
+      "id": "count",
+      "op": "divide",
+      "args": [
+        "{{area}}",
+        "{{tile}}"
+      ]
+    },
+    {
+      "id": "r",
+      "op": "divide",
+      "args": [
+        "{{waste}}",
+        "100"
+      ]
+    },
+    {
+      "id": "factor",
+      "op": "add",
+      "args": [
+        "1",
+        "{{r}}"
+      ]
+    },
+    {
+      "id": "raw",
+      "op": "multiply",
+      "args": [
+        "{{count}}",
+        "{{factor}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "ceil",
+      "args": [
+        "{{raw}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Fliesenbedarf: {{result}} Stück"
+}

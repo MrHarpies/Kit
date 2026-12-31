@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_soil_liters",
+  "title": "Erde fürs Hochbeet",
+  "summary": "Rechteckiges Volumen in Metern nach Liter.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "length",
+      "label": "Länge m",
+      "type": "number",
+      "initial": "1.2"
+    },
+    {
+      "id": "width",
+      "label": "Breite m",
+      "type": "number",
+      "initial": "0.8"
+    },
+    {
+      "id": "depth",
+      "label": "Tiefe m",
+      "type": "number",
+      "initial": "0.3"
+    }
+  ],
+  "steps": [
+    {
+      "id": "base",
+      "op": "multiply",
+      "args": [
+        "{{length}}",
+        "{{width}}"
+      ]
+    },
+    {
+      "id": "volume",
+      "op": "multiply",
+      "args": [
+        "{{base}}",
+        "{{depth}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{volume}}",
+        "1000"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Erde fürs Hochbeet: {{result}} l"
+}

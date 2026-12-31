@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "kit_net_from_gross",
+  "title": "Netto aus Brutto",
+  "summary": "Brutto anhand des eingegebenen Satzes zurückrechnen.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "gross",
+      "label": "Brutto",
+      "type": "number",
+      "initial": "119"
+    },
+    {
+      "id": "rate",
+      "label": "Satz in %",
+      "type": "number",
+      "initial": "19"
+    }
+  ],
+  "steps": [
+    {
+      "id": "fraction",
+      "op": "divide",
+      "args": [
+        "{{rate}}",
+        "100"
+      ]
+    },
+    {
+      "id": "factor",
+      "op": "add",
+      "args": [
+        "1",
+        "{{fraction}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{gross}}",
+        "{{factor}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Netto aus Brutto: {{result}} €"
+}

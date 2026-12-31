@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_sort_lines",
+  "title": "Zeilen sortieren",
+  "summary": "Zeilen lexikografisch sortieren.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "C\nA\nB"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "sortLines",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

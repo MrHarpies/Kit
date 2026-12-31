@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_water_volume",
+  "title": "Wasserverbrauch",
+  "summary": "Durchfluss mal Zeit.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "flow",
+      "label": "Liter/Minute",
+      "type": "number",
+      "initial": "8"
+    },
+    {
+      "id": "minutes",
+      "label": "Minuten",
+      "type": "number",
+      "initial": "5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{flow}}",
+        "{{minutes}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Wasserverbrauch: {{result}} l"
+}

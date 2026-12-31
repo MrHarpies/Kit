@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "kit_payment_total",
+  "title": "Raten-Gesamtsumme",
+  "summary": "Einfacher Gesamtpreis ohne Zinsberechnung.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "down",
+      "label": "Anzahlung",
+      "type": "number",
+      "initial": "50"
+    },
+    {
+      "id": "rate",
+      "label": "Rate",
+      "type": "number",
+      "initial": "25"
+    },
+    {
+      "id": "count",
+      "label": "Raten",
+      "type": "number",
+      "initial": "8"
+    }
+  ],
+  "steps": [
+    {
+      "id": "total",
+      "op": "multiply",
+      "args": [
+        "{{rate}}",
+        "{{count}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "add",
+      "args": [
+        "{{down}}",
+        "{{total}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Raten-Gesamtsumme: {{result}} €"
+}

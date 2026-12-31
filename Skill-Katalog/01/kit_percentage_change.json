@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "kit_percentage_change",
+  "title": "Prozentuale Veränderung",
+  "summary": "Veränderung relativ zum Ausgangswert.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "old",
+      "label": "Alter Wert",
+      "type": "number",
+      "initial": "80"
+    },
+    {
+      "id": "new",
+      "label": "Neuer Wert",
+      "type": "number",
+      "initial": "100"
+    }
+  ],
+  "steps": [
+    {
+      "id": "difference",
+      "op": "subtract",
+      "args": [
+        "{{new}}",
+        "{{old}}"
+      ]
+    },
+    {
+      "id": "fraction",
+      "op": "divide",
+      "args": [
+        "{{difference}}",
+        "{{old}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{fraction}}",
+        "100"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Prozentuale Veränderung: {{result}} %"
+}

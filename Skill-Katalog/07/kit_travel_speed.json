@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_travel_speed",
+  "title": "Durchschnittsgeschwindigkeit",
+  "summary": "Strecke durch Fahrzeit.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "distance",
+      "label": "Kilometer",
+      "type": "number",
+      "initial": "120"
+    },
+    {
+      "id": "hours",
+      "label": "Stunden",
+      "type": "number",
+      "initial": "2"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{distance}}",
+        "{{hours}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Durchschnittsgeschwindigkeit: {{result}} km/h"
+}

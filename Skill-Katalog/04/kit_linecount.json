@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_linecount",
+  "title": "Zeilen zählen",
+  "summary": "Zeilen eines Texts zählen.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "A\nB\nC"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "lineCount",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

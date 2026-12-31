@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_video_size",
+  "title": "Videodateigröße schätzen",
+  "summary": "Konstante Bitrate und Dauer, ohne Container-Overhead.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "rate",
+      "label": "Mbit/s",
+      "type": "number",
+      "initial": "10"
+    },
+    {
+      "id": "seconds",
+      "label": "Sekunden",
+      "type": "number",
+      "initial": "60"
+    }
+  ],
+  "steps": [
+    {
+      "id": "bits",
+      "op": "multiply",
+      "args": [
+        "{{rate}}",
+        "{{seconds}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{bits}}",
+        "8"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Videodateigröße schätzen: {{result}} MB"
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_sha256",
+  "title": "SHA-256 Prüfsumme",
+  "summary": "Lokalen SHA-256-Textdigest berechnen.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "abc"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "sha256",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

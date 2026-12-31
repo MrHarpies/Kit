@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "kit_trip_packing",
+  "title": "Reise-Packliste",
+  "summary": "Ergänzbare Packliste für eine Reise.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "destination",
+      "label": "Ziel",
+      "type": "text",
+      "initial": "Reiseziel"
+    },
+    {
+      "id": "item",
+      "label": "Zusätzlich",
+      "type": "text",
+      "initial": "Ladegerät"
+    }
+  ],
+  "steps": [],
+  "output": "# Packliste: {{destination}}\n- [ ] Dokumente\n- [ ] Kleidung\n- [ ] Hygiene\n- [ ] {{item}}",
+  "filename": "Packliste.md"
+}

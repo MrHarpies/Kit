@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "kit_break_even",
+  "title": "Kostendeckende Stückzahl",
+  "summary": "Rechnerisches Minimum aus Fixkosten und positivem Stücküberschuss.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "fixed",
+      "label": "Fixkosten",
+      "type": "number",
+      "initial": "100"
+    },
+    {
+      "id": "margin",
+      "label": "Überschuss pro Stück (>0)",
+      "type": "number",
+      "initial": "12"
+    }
+  ],
+  "steps": [
+    {
+      "id": "raw",
+      "op": "divide",
+      "args": [
+        "{{fixed}}",
+        "{{margin}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "ceil",
+      "args": [
+        "{{raw}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Kostendeckende Stückzahl: {{result}} Stück"
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "kit_two_texts",
+  "title": "Textbausteine zusammenführen",
+  "summary": "Zwei Texte mit einem eigenen Trenner verbinden.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "a",
+      "label": "Text A",
+      "type": "text",
+      "initial": "Hallo"
+    },
+    {
+      "id": "b",
+      "label": "Text B",
+      "type": "text",
+      "initial": "Welt"
+    },
+    {
+      "id": "separator",
+      "label": "Trenner",
+      "type": "text",
+      "initial": " – "
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "join",
+      "args": [
+        "{{separator}}",
+        "{{a}}",
+        "{{b}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

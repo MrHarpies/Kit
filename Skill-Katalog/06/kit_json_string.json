@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_json_string",
+  "title": "JSON-String escapen",
+  "summary": "Text als korrekt quotierten JSON-String ausgeben.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Ein \"Zitat\""
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "jsonEscape",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

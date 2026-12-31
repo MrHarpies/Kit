@@ -57,3 +57,13 @@ Hinweis: Die Prüfungen der iOS-26-Design-APIs und Camera-Capability beruhen auf
 - Modul: v1 installiert bleibt nach Update sichtbar; v2 Speedtest/Stoppuhr importieren; unbekannter Modultyp fehlschlägt. Modulvorschau nennt Netzwerkbedarf.
 - Speedtest: offline Fehlermeldung; WLAN Quick/Standard, mit und ohne Upload, Abbrechen, Wechsel des Werkzeugs während Test, Hintergrund, Mobilfunk aus/an, Ergebnis teilen. Vergleich grober Größenordnung mit unabhängiger Messung. Keine Requests beim bloßen Öffnen oder Installieren. Testdaten nie aus Benutzereingaben.
 - Stoppuhr: Start/Stopp, Runde, Reset, Limit, Hintergrund-/Vordergrundwechsel; kein Netzwerk.
+
+
+## 1.3 – Regressionstests
+
+- Sidebar: Suche bei geöffnetem Tool, Suchtext löschen, zwischen Ordnern und Tools navigieren, kompakte Ansicht.
+- Ordner: erstellen, doppelte/leere Namen ablehnen, umbenennen, Skills verschieben, löschen ohne Deinstallation, App neu starten, Skill löschen und Zuordnung bereinigen.
+- Stoppuhr: Zeit läuft, Pause/Fortsetzen, Runde und Gesamtzeit, schnellste/langsamste, Reset, Limit, Dynamic Type und Reduce Motion.
+- App-Wiki: offline navigieren, Suche, JSON-Beispiel kopieren, zurück.
+- Katalog: alle zehn Kategorien sichtbar, Suchergebnis, einzelner Import, Auswahl zehn Skills, Updates abgewählt, 100 Skills installiert ohne alte Daten zu überschreiben.
+- Laufzeitprüfung der eigentlichen Swift-Engine auf macOS: `python3 scripts/test_skill_engine.py`. Prüft alle 100 Anfangswerte, Manifestparität, Batch-Speicherung, Ordnerwechsel/Bereinigung und Null-Divisor. Kein Ersatz für den iPad-UI-Test.

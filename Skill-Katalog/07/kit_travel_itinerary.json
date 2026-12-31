@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_travel_itinerary",
+  "title": "Reise-Tagesplan",
+  "summary": "Drei Stationen mit Zeitangabe dokumentieren.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "day",
+      "label": "Datum",
+      "type": "text",
+      "initial": "Tag 1"
+    },
+    {
+      "id": "am",
+      "label": "Vormittag",
+      "type": "text",
+      "initial": "Anreise"
+    },
+    {
+      "id": "pm",
+      "label": "Nachmittag",
+      "type": "text",
+      "initial": "Spaziergang"
+    },
+    {
+      "id": "evening",
+      "label": "Abend",
+      "type": "text",
+      "initial": "Abendessen"
+    }
+  ],
+  "steps": [],
+  "output": "# {{day}}\n- Vormittag: {{am}}\n- Nachmittag: {{pm}}\n- Abend: {{evening}}",
+  "filename": "Reiseplan.md"
+}

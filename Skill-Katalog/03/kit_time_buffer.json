@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_time_buffer",
+  "title": "Zeit mit Puffer",
+  "summary": "Geplante Dauer um Freipuffer ergänzen.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "duration",
+      "label": "Dauer Minuten",
+      "type": "number",
+      "initial": "45"
+    },
+    {
+      "id": "buffer",
+      "label": "Puffer Minuten",
+      "type": "number",
+      "initial": "15"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "add",
+      "args": [
+        "{{duration}}",
+        "{{buffer}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Zeit mit Puffer: {{result}} min"
+}

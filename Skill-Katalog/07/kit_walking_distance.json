@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_walking_distance",
+  "title": "Gehstrecke schätzen",
+  "summary": "Tempo mit Dauer multiplizieren.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "speed",
+      "label": "km/h",
+      "type": "number",
+      "initial": "4"
+    },
+    {
+      "id": "minutes",
+      "label": "Minuten",
+      "type": "number",
+      "initial": "45"
+    }
+  ],
+  "steps": [
+    {
+      "id": "hours",
+      "op": "divide",
+      "args": [
+        "{{minutes}}",
+        "60"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{speed}}",
+        "{{hours}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Gehstrecke schätzen: {{result}} km"
+}

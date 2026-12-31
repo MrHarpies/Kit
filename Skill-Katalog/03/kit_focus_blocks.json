@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_focus_blocks",
+  "title": "Fokusblock-Zeit",
+  "summary": "Anzahl Blöcke mal Dauer.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "count",
+      "label": "Blöcke",
+      "type": "number",
+      "initial": "4"
+    },
+    {
+      "id": "mins",
+      "label": "Minuten je Block",
+      "type": "number",
+      "initial": "25"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{count}}",
+        "{{mins}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Fokusblock-Zeit: {{result}} min"
+}

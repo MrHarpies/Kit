@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "kit_paint_liters",
+  "title": "Farbmenge schätzen",
+  "summary": "Fläche mal Anstriche geteilt durch Ergiebigkeit.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "area",
+      "label": "Fläche m²",
+      "type": "number",
+      "initial": "40"
+    },
+    {
+      "id": "coats",
+      "label": "Anstriche",
+      "type": "number",
+      "initial": "2"
+    },
+    {
+      "id": "coverage",
+      "label": "m²/Liter",
+      "type": "number",
+      "initial": "10"
+    }
+  ],
+  "steps": [
+    {
+      "id": "total",
+      "op": "multiply",
+      "args": [
+        "{{area}}",
+        "{{coats}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{total}}",
+        "{{coverage}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Farbmenge schätzen: {{result}} l"
+}

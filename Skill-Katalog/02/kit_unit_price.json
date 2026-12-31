@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_unit_price",
+  "title": "Stückpreis",
+  "summary": "Preis pro Stück.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "total",
+      "label": "Gesamtpreis",
+      "type": "number",
+      "initial": "12"
+    },
+    {
+      "id": "count",
+      "label": "Stückzahl",
+      "type": "number",
+      "initial": "8"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{total}}",
+        "{{count}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Stückpreis: {{result}} €"
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_task_brief",
+  "title": "Aufgabenbriefing",
+  "summary": "Verantwortung, Ergebnis und Frist.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Aufgabe",
+      "type": "text",
+      "initial": "Projekt"
+    },
+    {
+      "id": "owner",
+      "label": "Verantwortlich",
+      "type": "text",
+      "initial": "Team"
+    },
+    {
+      "id": "due",
+      "label": "Frist",
+      "type": "text",
+      "initial": "Freitag"
+    },
+    {
+      "id": "done",
+      "label": "Ergebnis",
+      "type": "multiline",
+      "initial": "Fertig"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}}\nVerantwortlich: {{owner}}\nFrist: {{due}}\n## Ergebnis\n{{done}}",
+  "filename": "Aufgabe.md"
+}

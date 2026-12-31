@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "kit_budget_remaining",
+  "title": "Budgetrest",
+  "summary": "Abzüge vom eingegebenen Budget.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "budget",
+      "label": "Budget",
+      "type": "number",
+      "initial": "250"
+    },
+    {
+      "id": "a",
+      "label": "Ausgabe A",
+      "type": "number",
+      "initial": "65"
+    },
+    {
+      "id": "b",
+      "label": "Ausgabe B",
+      "type": "number",
+      "initial": "40"
+    }
+  ],
+  "steps": [
+    {
+      "id": "remaining",
+      "op": "subtract",
+      "args": [
+        "{{budget}}",
+        "{{a}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "subtract",
+      "args": [
+        "{{remaining}}",
+        "{{b}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Budgetrest: {{result}} €"
+}

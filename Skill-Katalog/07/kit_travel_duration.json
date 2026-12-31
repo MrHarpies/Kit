@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_travel_duration",
+  "title": "Fahrzeit grob",
+  "summary": "Strecke durch angenommene Geschwindigkeit.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "distance",
+      "label": "Kilometer",
+      "type": "number",
+      "initial": "150"
+    },
+    {
+      "id": "speed",
+      "label": "km/h",
+      "type": "number",
+      "initial": "75"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{distance}}",
+        "{{speed}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Fahrzeit grob: {{result}} h"
+}

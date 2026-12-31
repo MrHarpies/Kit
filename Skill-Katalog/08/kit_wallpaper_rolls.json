@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "kit_wallpaper_rolls",
+  "title": "Tapetenrollen grob",
+  "summary": "Fläche durch nutzbare Fläche je Rolle, aufgerundet; Rapport separat einplanen.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "area",
+      "label": "Fläche m²",
+      "type": "number",
+      "initial": "35"
+    },
+    {
+      "id": "coverage",
+      "label": "Nutzbare m²/Rolle",
+      "type": "number",
+      "initial": "5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "raw",
+      "op": "divide",
+      "args": [
+        "{{area}}",
+        "{{coverage}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "ceil",
+      "args": [
+        "{{raw}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Tapetenrollen grob: {{result}} Rollen"
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "kit_flashcard",
+  "title": "Lernkarte als CSV",
+  "summary": "Frage und Antwort zum Weiterverwenden.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "q",
+      "label": "Frage",
+      "type": "multiline",
+      "initial": "Was ist Reflexion?"
+    },
+    {
+      "id": "a",
+      "label": "Antwort",
+      "type": "multiline",
+      "initial": "Nachdenken über Handeln"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ca",
+      "op": "csvEscape",
+      "args": [
+        "{{q}}"
+      ]
+    },
+    {
+      "id": "cb",
+      "op": "csvEscape",
+      "args": [
+        "{{a}}"
+      ]
+    }
+  ],
+  "output": "Frage,Antwort\r\n{{ca}},{{cb}}",
+  "filename": "Lernkarte.csv"
+}

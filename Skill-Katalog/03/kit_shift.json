@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_shift",
+  "title": "Schichtdauer",
+  "summary": "Differenz zweier Dezimalzeiten am selben Tag, abzüglich Pause.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "start",
+      "label": "Beginn (Dezimalstunden)",
+      "type": "number",
+      "initial": "8"
+    },
+    {
+      "id": "end",
+      "label": "Ende (Dezimalstunden)",
+      "type": "number",
+      "initial": "16.5"
+    },
+    {
+      "id": "pause",
+      "label": "Pause (Min)",
+      "type": "number",
+      "initial": "30"
+    }
+  ],
+  "steps": [
+    {
+      "id": "span",
+      "op": "subtract",
+      "args": [
+        "{{end}}",
+        "{{start}}"
+      ]
+    },
+    {
+      "id": "p",
+      "op": "divide",
+      "args": [
+        "{{pause}}",
+        "60"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "subtract",
+      "args": [
+        "{{span}}",
+        "{{p}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Schichtdauer: {{result}} h"
+}

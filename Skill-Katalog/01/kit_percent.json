@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_percent",
+  "title": "Prozentwert",
+  "summary": "Berechnet einen prozentualen Anteil.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "base",
+      "label": "Grundwert",
+      "type": "number",
+      "initial": "200"
+    },
+    {
+      "id": "percent",
+      "label": "Prozent",
+      "type": "number",
+      "initial": "15"
+    }
+  ],
+  "steps": [
+    {
+      "id": "rate",
+      "op": "divide",
+      "args": [
+        "{{percent}}",
+        "100"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{base}}",
+        "{{rate}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Prozentwert: {{result}}"
+}

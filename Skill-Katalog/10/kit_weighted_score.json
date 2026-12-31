@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "kit_weighted_score",
+  "title": "Gewichtete Bewertung",
+  "summary": "Zwei Bewertungen mit Gewichten mitteln.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "a",
+      "label": "Bewertung A",
+      "type": "number",
+      "initial": "8"
+    },
+    {
+      "id": "wa",
+      "label": "Gewicht A",
+      "type": "number",
+      "initial": "2"
+    },
+    {
+      "id": "b",
+      "label": "Bewertung B",
+      "type": "number",
+      "initial": "5"
+    },
+    {
+      "id": "wb",
+      "label": "Gewicht B",
+      "type": "number",
+      "initial": "1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "aw",
+      "op": "multiply",
+      "args": [
+        "{{a}}",
+        "{{wa}}"
+      ]
+    },
+    {
+      "id": "bw",
+      "op": "multiply",
+      "args": [
+        "{{b}}",
+        "{{wb}}"
+      ]
+    },
+    {
+      "id": "total",
+      "op": "add",
+      "args": [
+        "{{aw}}",
+        "{{bw}}"
+      ]
+    },
+    {
+      "id": "weights",
+      "op": "add",
+      "args": [
+        "{{wa}}",
+        "{{wb}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{total}}",
+        "{{weights}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Gewichtete Bewertung: {{result}}"
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_base64_encode",
+  "title": "Base64-Encoder",
+  "summary": "UTF-8-Text nach Base64 kodieren.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Kit"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "base64Encode",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

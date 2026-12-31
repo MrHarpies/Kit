@@ -85,6 +85,10 @@ struct KitWikiView: View {
             HelpSection(title: "Ordner erstellen", text: "Einstellungen → Skill-Ordner → Neuer Ordner. Öffne den Ordner und aktiviere die Skills, die dorthin gehören. Alternativ kannst du einen Skill über sein Menü verschieben."),
             HelpSection(title: "Ordner verwalten", text: "Ordner können umbenannt oder gelöscht werden. Beim Löschen gehen die enthaltenen Skills nicht verloren. Jeder Skill kann einem Ordner zugeordnet sein.")
         ]),
+        HelpArticle(title: "100 Skills entdecken", icon: "square.grid.3x3", summary: "Der integrierte Offline-Katalog", sections: [
+            HelpSection(title: "Katalog öffnen", text: "Einstellungen → Skill-Katalog. Zehn Kategorien mit je zehn installierbaren Workflows stehen bereit. Suche nach Namen oder Beschreibung; ein Skill öffnet die bekannte Prüfung und Installation."),
+            HelpSection(title: "Sammelauswahl", text: "Öffne eine Kategorie und tippe Skills gesammelt auswählen. Bereits installierte Skills sind abgewählt. Die Katalog-Skills benötigen kein Netzwerk.")
+        ]),
         HelpArticle(title: "Native Module", icon: "slider.horizontal.3", summary: "Komplexe Funktionen und Format 2", sections: [
             HelpSection(title: "Native Modultypen", text: "Format 2 wählt einen in Kit eingebauten Modultyp aus. Der Speedtest misst HTTP-Geschwindigkeit, die Stoppuhr Zeit und Runden. Eigene Varianten kannst du über „Natives Modul konfigurieren“ einstellen."),
             HelpSection(title: "Grenzen", text: "JSON ist eine deklarative Beschreibung, kein heruntergeladener ausführbarer Code. Neue native Fähigkeiten benötigen ein Kit-Update.")

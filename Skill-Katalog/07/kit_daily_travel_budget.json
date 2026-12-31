@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_daily_travel_budget",
+  "title": "Reisebudget pro Tag",
+  "summary": "Gesamtbudget auf Reisetage verteilen.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "budget",
+      "label": "Budget",
+      "type": "number",
+      "initial": "360"
+    },
+    {
+      "id": "days",
+      "label": "Tage",
+      "type": "number",
+      "initial": "6"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{budget}}",
+        "{{days}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Reisebudget pro Tag: {{result}} €/Tag"
+}

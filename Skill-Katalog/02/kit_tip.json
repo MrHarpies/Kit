@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_tip",
+  "title": "Trinkgeldbetrag",
+  "summary": "Trinkgeld aus Prozent und Rechnung.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "bill",
+      "label": "Rechnung",
+      "type": "number",
+      "initial": "50"
+    },
+    {
+      "id": "rate",
+      "label": "Trinkgeld %",
+      "type": "number",
+      "initial": "10"
+    }
+  ],
+  "steps": [
+    {
+      "id": "p",
+      "op": "divide",
+      "args": [
+        "{{rate}}",
+        "100"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{bill}}",
+        "{{p}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Trinkgeldbetrag: {{result}} €"
+}

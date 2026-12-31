@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "kit_gross_from_net",
+  "title": "Brutto aus Netto",
+  "summary": "Frei eingegebenen Steuersatz auf Netto anwenden.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "net",
+      "label": "Netto",
+      "type": "number",
+      "initial": "100"
+    },
+    {
+      "id": "rate",
+      "label": "Satz in %",
+      "type": "number",
+      "initial": "19"
+    }
+  ],
+  "steps": [
+    {
+      "id": "fraction",
+      "op": "divide",
+      "args": [
+        "{{rate}}",
+        "100"
+      ]
+    },
+    {
+      "id": "factor",
+      "op": "add",
+      "args": [
+        "1",
+        "{{fraction}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{net}}",
+        "{{factor}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Brutto aus Netto: {{result}} €"
+}

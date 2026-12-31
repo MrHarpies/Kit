@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "kit_seconds_duration",
+  "title": "Sekunden in Min:Sek",
+  "summary": "Sekundenzahl als Minuten und Sekunden.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "seconds",
+      "label": "Sekunden",
+      "type": "number",
+      "initial": "125"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ratio",
+      "op": "divide",
+      "args": [
+        "{{seconds}}",
+        "60"
+      ]
+    },
+    {
+      "id": "minutes",
+      "op": "floor",
+      "args": [
+        "{{ratio}}"
+      ]
+    },
+    {
+      "id": "secondsleft",
+      "op": "remainder",
+      "args": [
+        "{{seconds}}",
+        "60"
+      ]
+    },
+    {
+      "id": "m",
+      "op": "round",
+      "args": [
+        "{{minutes}}",
+        "0"
+      ]
+    },
+    {
+      "id": "ss",
+      "op": "round",
+      "args": [
+        "{{secondsleft}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "{{m}} min {{ss}} s"
+}

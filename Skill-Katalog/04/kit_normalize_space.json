@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_normalize_space",
+  "title": "Leerraum vereinheitlichen",
+  "summary": "Leerraumfolgen durch ein Leerzeichen ersetzen.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Hallo   Welt"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "normalizeSpace",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

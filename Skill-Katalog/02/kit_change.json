@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_change",
+  "title": "Wechselgeld",
+  "summary": "Gezahlt minus zu zahlenden Betrag.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "paid",
+      "label": "Bargeld",
+      "type": "number",
+      "initial": "50"
+    },
+    {
+      "id": "due",
+      "label": "Betrag",
+      "type": "number",
+      "initial": "37.4"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "subtract",
+      "args": [
+        "{{paid}}",
+        "{{due}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Wechselgeld: {{result}} €"
+}

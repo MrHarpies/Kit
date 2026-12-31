@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "kit_minutes_hours",
+  "title": "Minuten in Dezimalstunden",
+  "summary": "Zeit für Stundenzettel umrechnen.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "minutes",
+      "label": "Minuten",
+      "type": "number",
+      "initial": "135"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{minutes}}",
+        "60"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Minuten in Dezimalstunden: {{result}} h"
+}

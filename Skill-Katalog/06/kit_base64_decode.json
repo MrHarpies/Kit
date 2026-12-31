@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_base64_decode",
+  "title": "Base64-Decoder",
+  "summary": "Base64 wieder als UTF-8 lesen.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "S2l0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "base64Decode",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

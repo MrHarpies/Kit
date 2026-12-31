@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_commute_month",
+  "title": "Pendelstrecke im Monat",
+  "summary": "Hin- und Rückfahrt mal Anzahl Tage.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "one",
+      "label": "Einzelstrecke km",
+      "type": "number",
+      "initial": "12"
+    },
+    {
+      "id": "days",
+      "label": "Tage",
+      "type": "number",
+      "initial": "18"
+    }
+  ],
+  "steps": [
+    {
+      "id": "roundtrip",
+      "op": "multiply",
+      "args": [
+        "{{one}}",
+        "2"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{roundtrip}}",
+        "{{days}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Pendelstrecke im Monat: {{result}} km"
+}

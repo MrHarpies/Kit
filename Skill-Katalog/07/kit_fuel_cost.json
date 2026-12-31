@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_fuel_cost",
+  "title": "Kraftstoffkosten",
+  "summary": "Strecke, Verbrauch und Preis kalkulieren.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "km",
+      "label": "Kilometer",
+      "type": "number",
+      "initial": "300"
+    },
+    {
+      "id": "consumption",
+      "label": "Liter/100 km",
+      "type": "number",
+      "initial": "6"
+    },
+    {
+      "id": "price",
+      "label": "€/Liter",
+      "type": "number",
+      "initial": "1.8"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ratio",
+      "op": "divide",
+      "args": [
+        "{{km}}",
+        "100"
+      ]
+    },
+    {
+      "id": "liters",
+      "op": "multiply",
+      "args": [
+        "{{ratio}}",
+        "{{consumption}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{liters}}",
+        "{{price}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Kraftstoffkosten: {{result}} €"
+}

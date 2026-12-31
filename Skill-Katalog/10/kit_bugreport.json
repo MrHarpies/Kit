@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_bugreport",
+  "title": "Fehlerbericht",
+  "summary": "Reproduktion und erwartetes/tatsächliches Verhalten.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Titel",
+      "type": "text",
+      "initial": "Fehler"
+    },
+    {
+      "id": "steps",
+      "label": "Schritte",
+      "type": "multiline",
+      "initial": "1. Öffnen"
+    },
+    {
+      "id": "expected",
+      "label": "Erwartet",
+      "type": "multiline",
+      "initial": "Funktioniert"
+    },
+    {
+      "id": "actual",
+      "label": "Tatsächlich",
+      "type": "multiline",
+      "initial": "Fehler"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}}\n## Schritte\n{{steps}}\n## Erwartet\n{{expected}}\n## Tatsächlich\n{{actual}}",
+  "filename": "Fehlerbericht.md"
+}

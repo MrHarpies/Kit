@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "kit_inventory",
+  "title": "Inventar-Eintrag",
+  "summary": "Gegenstand und Anzahl als CSV-Zeile.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "name",
+      "label": "Gegenstand",
+      "type": "multiline",
+      "initial": "Kabel"
+    },
+    {
+      "id": "amount",
+      "label": "Anzahl",
+      "type": "multiline",
+      "initial": "3"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ca",
+      "op": "csvEscape",
+      "args": [
+        "{{name}}"
+      ]
+    },
+    {
+      "id": "cb",
+      "op": "csvEscape",
+      "args": [
+        "{{amount}}"
+      ]
+    }
+  ],
+  "output": "Gegenstand,Anzahl\r\n{{ca}},{{cb}}",
+  "filename": "Inventar.csv"
+}

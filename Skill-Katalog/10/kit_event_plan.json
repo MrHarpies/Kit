@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_event_plan",
+  "title": "Veranstaltungsablauf",
+  "summary": "Drei Phasen einer Veranstaltung dokumentieren.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Veranstaltung",
+      "type": "text",
+      "initial": "Treffen"
+    },
+    {
+      "id": "setup",
+      "label": "Aufbau",
+      "type": "text",
+      "initial": "09:00"
+    },
+    {
+      "id": "start",
+      "label": "Beginn",
+      "type": "text",
+      "initial": "10:00"
+    },
+    {
+      "id": "end",
+      "label": "Ende",
+      "type": "text",
+      "initial": "12:00"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}}\nAufbau: {{setup}}\nBeginn: {{start}}\nEnde: {{end}}",
+  "filename": "Ablauf.md"
+}

@@ -37,7 +37,7 @@ struct SkillInstallWizard: View {
         _stored = stored
         self.request = request
         _json = State(initialValue: request.json)
-        _phase = State(initialValue: request.chooseSource ? .source : .editing)
+        _phase = State(initialValue: request.catalogBatch != nil ? .batchReview : request.chooseSource ? .source : .editing)
         _visual = State(initialValue: request.visual)
     }
 
@@ -57,6 +57,17 @@ struct SkillInstallWizard: View {
                 }
         }
         .interactiveDismissDisabled(phase == .installing)
+        .onAppear {
+            if let catalog = request.catalogBatch, entries.isEmpty {
+                let items = catalog.map { skill -> SkillImportEntry in
+                    do {
+                        try skill.validate()
+                        return SkillImportEntry(filename: skill.id + ".json", skill: skill)
+                    } catch { return SkillImportEntry(filename: skill.id + ".json", problem: error.localizedDescription) }
+                }
+                showBatch(SkillImportEntry.withoutDuplicates(items))
+            }
+        }
         .onDisappear { importTask?.cancel() }
         .fileImporter(isPresented: $filePicker, allowedContentTypes: [.json], allowsMultipleSelection: true) { result in
             do {
@@ -290,7 +301,8 @@ struct SkillInstallWizard: View {
             HStack(spacing: 12) {
                 if phase == .review || phase == .batchReview || (phase == .editing && request.chooseSource) {
                     Button("Zurück") {
-                        if phase == .batchReview || phase == .editing { changePhase(.source) }
+                        if phase == .batchReview && request.catalogBatch != nil { dismiss() }
+                        else if phase == .batchReview || phase == .editing { changePhase(.source) }
                         else { changePhase(.editing) }
                     }.buttonStyle(.glass)
                 }

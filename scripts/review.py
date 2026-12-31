@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free static review. Does not compile or execute Swift."""
 from pathlib import Path
-import json,re,sys
+import json,re,sys,math,base64,hashlib,urllib.parse,unicodedata
 
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT/'Kit.swiftpm'
@@ -78,7 +78,7 @@ def validate_skill(spec):
         assert f['id'] not in keys
         assert f['type'] in {'text','multiline','number','toggle','choice','date'}
         keys.add(f['id'])
-    allowed={'add','subtract','multiply','divide','round','upper','lower','trim','replace','join','urlEncode','jsonEscape','csvEscape','icalEscape'}
+    allowed={'add','subtract','multiply','divide','round','upper','lower','trim','replace','join','urlEncode','jsonEscape','csvEscape','icalEscape','min','max','floor','ceil','remainder','absolute','length','wordCount','lineCount','sortLines','uniqueLines','nonemptyLines','normalizeSpace','slug','urlDecode','base64Encode','base64Decode','sha256','jsonPretty','jsonCompact'}
     for step in spec.get('steps',[]):
         assert step['id'] not in keys and step['op'] in allowed
         for arg in step['args']:
@@ -97,6 +97,29 @@ def reference_render(spec,values):
         elif op=='divide': result=str(float(a[0])/float(a[1]))
         elif op=='add': result=str(float(a[0])+float(a[1]))
         elif op=='subtract': result=str(float(a[0])-float(a[1]))
+        elif op=='min': result=str(min(map(float,a)))
+        elif op=='max': result=str(max(map(float,a)))
+        elif op=='floor': result=str(math.floor(float(a[0])))
+        elif op=='ceil': result=str(math.ceil(float(a[0])))
+        elif op=='remainder': result=str(math.fmod(float(a[0]),float(a[1])))
+        elif op=='absolute': result=str(abs(float(a[0])))
+        elif op=='length': result=str(len(a[0]))
+        elif op=='wordCount': result=str(len(a[0].split()))
+        elif op=='lineCount': result=str(len(a[0].split('\n')) if a[0] else 0)
+        elif op=='sortLines': result='\n'.join(sorted(a[0].split('\n')))
+        elif op=='uniqueLines': result='\n'.join(dict.fromkeys(a[0].split('\n')))
+        elif op=='nonemptyLines': result='\n'.join(x for x in a[0].split('\n') if x.strip())
+        elif op=='normalizeSpace': result=' '.join(a[0].split())
+        elif op=='slug': result=re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',a[0]).encode('ascii','ignore').decode().lower()).strip('-')
+        elif op=='urlEncode': result=urllib.parse.quote(a[0],safe='-._~')
+        elif op=='urlDecode': result=urllib.parse.unquote(a[0])
+        elif op=='base64Encode': result=base64.b64encode(a[0].encode()).decode()
+        elif op=='base64Decode': result=base64.b64decode(a[0],validate=True).decode()
+        elif op=='sha256': result=hashlib.sha256(a[0].encode()).hexdigest()
+        elif op=='jsonPretty': result=json.dumps(json.loads(a[0]),ensure_ascii=False,indent=2,sort_keys=True)
+        elif op=='jsonCompact': result=json.dumps(json.loads(a[0]),ensure_ascii=False,separators=(',',':'),sort_keys=True)
+        elif op=='replace': result=a[0].replace(a[1],a[2])
+        elif op=='join': result=a[0].join(a[1:])
         elif op=='round': result=f'{float(a[0]):.{int(a[1])}f}'
         elif op=='csvEscape': result='"'+a[0].replace('"','""')+'"'
         elif op=='jsonEscape': result=json.dumps(a[0],ensure_ascii=False)
@@ -142,4 +165,21 @@ if examples.exists():
         else: raise AssertionError('Invalid module accepted by reference validator')
     assert abs((2_000_000*8/2/1_000_000)-8)<1e-9
     print('PASS module reference checks and Mbps conversion')
+catalog=ROOT/'Skill-Katalog'
+if catalog.exists():
+    fixtures=json.loads((catalog/'reference-fixtures.json').read_text())
+    definitions={}
+    for path in sorted(catalog.glob('[0-9][0-9]/*.json')):
+        spec=json.loads(path.read_text())
+        validate_skill(spec)
+        assert spec['id'] not in definitions
+        definitions[spec['id']]=spec
+        result=reference_render(spec,{f['id']:f.get('initial','') for f in spec['fields']})
+        assert fixtures[spec['id']] in result, (spec['id'],fixtures[spec['id']],result)
+    assert len(definitions)==len(fixtures)==100
+    raw=(src/'Sources/Kit/CatalogData.swift').read_text().split('static let json = #"""',1)[1].split('"""#',1)[0].strip()
+    bundled=json.loads(raw)
+    assert {e['skill']['id']:e['skill'] for e in bundled}==definitions
+    assert len(bundled)==100
+    print('PASS 100 catalog manifests, default-result reference tests and embedded catalog parity')
 print('STATIC CHECKS PASSED (not Swift compilation).')

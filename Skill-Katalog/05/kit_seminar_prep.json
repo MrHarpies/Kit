@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_seminar_prep",
+  "title": "Seminarvorbereitung",
+  "summary": "Vorwissen, Fragen und Ziele strukturieren.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "subject",
+      "label": "Seminar",
+      "type": "text",
+      "initial": "Ethik"
+    },
+    {
+      "id": "prior",
+      "label": "Vorwissen",
+      "type": "multiline",
+      "initial": "Vorwissen"
+    },
+    {
+      "id": "questions",
+      "label": "Fragen",
+      "type": "multiline",
+      "initial": "Fragen"
+    },
+    {
+      "id": "goals",
+      "label": "Ziele",
+      "type": "multiline",
+      "initial": "Ziele"
+    }
+  ],
+  "steps": [],
+  "output": "# {{subject}}\n## Vorwissen\n{{prior}}\n## Fragen\n{{questions}}\n## Ziele\n{{goals}}",
+  "filename": "Seminar.md"
+}

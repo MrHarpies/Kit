@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_aspect_decimal",
+  "title": "Seitenverhältnis dezimal",
+  "summary": "Breite geteilt durch Höhe.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "w",
+      "label": "Breite",
+      "type": "number",
+      "initial": "1920"
+    },
+    {
+      "id": "h",
+      "label": "Höhe",
+      "type": "number",
+      "initial": "1080"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{w}}",
+        "{{h}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Seitenverhältnis dezimal: {{result}} :1"
+}

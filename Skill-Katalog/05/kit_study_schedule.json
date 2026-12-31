@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_study_schedule",
+  "title": "Lernplan",
+  "summary": "Erstellt einen dreiteiligen Lernplan.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "topic",
+      "label": "Thema",
+      "type": "text",
+      "initial": "Systemische Beratung"
+    },
+    {
+      "id": "one",
+      "label": "Einheit 1",
+      "type": "text",
+      "initial": "Lesen"
+    },
+    {
+      "id": "two",
+      "label": "Einheit 2",
+      "type": "text",
+      "initial": "Üben"
+    },
+    {
+      "id": "three",
+      "label": "Einheit 3",
+      "type": "text",
+      "initial": "Wiederholen"
+    }
+  ],
+  "steps": [],
+  "output": "# Lernplan: {{topic}}\n- [ ] {{one}}\n- [ ] {{two}}\n- [ ] {{three}}",
+  "filename": "Lernplan.md"
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_json_minify",
+  "title": "JSON kompakt",
+  "summary": "JSON lokal validieren und komprimieren.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "{ \"a\" : 1 }"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "jsonCompact",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

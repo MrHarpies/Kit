@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_json_format",
+  "title": "JSON formatieren",
+  "summary": "JSON lokal validieren und lesbar einrücken.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "{\"a\":1}"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "jsonPretty",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

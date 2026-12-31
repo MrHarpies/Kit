@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_electric_cost",
+  "title": "Stromkosten",
+  "summary": "Verbrauch mal selbst eingegebenem Tarif.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "energy",
+      "label": "kWh",
+      "type": "number",
+      "initial": "12"
+    },
+    {
+      "id": "price",
+      "label": "€/kWh",
+      "type": "number",
+      "initial": "0.35"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{energy}}",
+        "{{price}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Stromkosten: {{result}} €"
+}

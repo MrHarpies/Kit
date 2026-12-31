@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_raw_image_size",
+  "title": "Unkomprimierte Bildgröße",
+  "summary": "Pixel mal Bytes pro Pixel; dezimale MB.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "w",
+      "label": "Breite",
+      "type": "number",
+      "initial": "1920"
+    },
+    {
+      "id": "h",
+      "label": "Höhe",
+      "type": "number",
+      "initial": "1080"
+    },
+    {
+      "id": "bpp",
+      "label": "Bytes pro Pixel",
+      "type": "number",
+      "initial": "4"
+    }
+  ],
+  "steps": [
+    {
+      "id": "pixels",
+      "op": "multiply",
+      "args": [
+        "{{w}}",
+        "{{h}}"
+      ]
+    },
+    {
+      "id": "bytes",
+      "op": "multiply",
+      "args": [
+        "{{pixels}}",
+        "{{bpp}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{bytes}}",
+        "1000000"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Unkomprimierte Bildgröße: {{result}} MB"
+}

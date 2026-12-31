@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_word_sections",
+  "title": "Wortbudget pro Abschnitt",
+  "summary": "Zielumfang gleichmäßig verteilen.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "words",
+      "label": "Wörter",
+      "type": "number",
+      "initial": "2000"
+    },
+    {
+      "id": "sections",
+      "label": "Abschnitte",
+      "type": "number",
+      "initial": "5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{words}}",
+        "{{sections}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Wortbudget pro Abschnitt: {{result}} Wörter"
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_scale",
+  "title": "Maßstabsfaktor",
+  "summary": "Länge mit einem Faktor skalieren.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "original",
+      "label": "Original",
+      "type": "number",
+      "initial": "40"
+    },
+    {
+      "id": "factor",
+      "label": "Faktor",
+      "type": "number",
+      "initial": "0.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{original}}",
+        "{{factor}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Maßstabsfaktor: {{result}}"
+}

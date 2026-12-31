@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_unique_lines",
+  "title": "Doppelte Zeilen entfernen",
+  "summary": "Erste Vorkommen in ihrer Reihenfolge behalten.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "A\nB\nA"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "uniqueLines",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

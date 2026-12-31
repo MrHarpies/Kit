@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "kit_pack_compare",
+  "title": "Packungen vergleichen",
+  "summary": "Zwei Mengenpreise auf eine Einheit beziehen.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "pa",
+      "label": "Preis A",
+      "type": "number",
+      "initial": "6"
+    },
+    {
+      "id": "qa",
+      "label": "Menge A",
+      "type": "number",
+      "initial": "3"
+    },
+    {
+      "id": "pb",
+      "label": "Preis B",
+      "type": "number",
+      "initial": "7"
+    },
+    {
+      "id": "qb",
+      "label": "Menge B",
+      "type": "number",
+      "initial": "4"
+    }
+  ],
+  "steps": [
+    {
+      "id": "aa",
+      "op": "divide",
+      "args": [
+        "{{pa}}",
+        "{{qa}}"
+      ]
+    },
+    {
+      "id": "bb",
+      "op": "divide",
+      "args": [
+        "{{pb}}",
+        "{{qb}}"
+      ]
+    },
+    {
+      "id": "a",
+      "op": "round",
+      "args": [
+        "{{aa}}",
+        "2"
+      ]
+    },
+    {
+      "id": "b",
+      "op": "round",
+      "args": [
+        "{{bb}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "A: {{a}} €/Einheit\nB: {{b}} €/Einheit"
+}

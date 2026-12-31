@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_url_decode",
+  "title": "URL-Parameter dekodieren",
+  "summary": "Prozentkodierten Text lesen.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Hallo%20Welt"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "urlDecode",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

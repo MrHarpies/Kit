@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_handover",
+  "title": "Übergabenotiz",
+  "summary": "Status, offene Punkte und nächste Schritte.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Thema",
+      "type": "text",
+      "initial": "Projekt"
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "type": "multiline",
+      "initial": "In Arbeit"
+    },
+    {
+      "id": "open",
+      "label": "Offen",
+      "type": "multiline",
+      "initial": "Offene Punkte"
+    },
+    {
+      "id": "next",
+      "label": "Nächster Schritt",
+      "type": "multiline",
+      "initial": "Prüfen"
+    }
+  ],
+  "steps": [],
+  "output": "# Übergabe: {{title}}\n## Status\n{{status}}\n## Offen\n{{open}}\n## Nächster Schritt\n{{next}}",
+  "filename": "Uebergabe.md"
+}

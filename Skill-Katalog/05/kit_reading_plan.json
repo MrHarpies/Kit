@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "kit_reading_plan",
+  "title": "Leseplan",
+  "summary": "Seiten pro Lerntag aufrunden.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "pages",
+      "label": "Seiten",
+      "type": "number",
+      "initial": "87"
+    },
+    {
+      "id": "days",
+      "label": "Tage",
+      "type": "number",
+      "initial": "5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "daily",
+      "op": "divide",
+      "args": [
+        "{{pages}}",
+        "{{days}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "ceil",
+      "args": [
+        "{{daily}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Leseplan: {{result}} Seiten/Tag"
+}

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "kit_range",
+  "title": "Spannweite",
+  "summary": "Differenz zwischen größtem und kleinstem Wert.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "a",
+      "label": "Wert 1",
+      "type": "number",
+      "initial": "3"
+    },
+    {
+      "id": "b",
+      "label": "Wert 2",
+      "type": "number",
+      "initial": "8"
+    },
+    {
+      "id": "c",
+      "label": "Wert 3",
+      "type": "number",
+      "initial": "4"
+    }
+  ],
+  "steps": [
+    {
+      "id": "lo",
+      "op": "min",
+      "args": [
+        "{{a}}",
+        "{{b}}"
+      ]
+    },
+    {
+      "id": "low",
+      "op": "min",
+      "args": [
+        "{{lo}}",
+        "{{c}}"
+      ]
+    },
+    {
+      "id": "hi",
+      "op": "max",
+      "args": [
+        "{{a}}",
+        "{{b}}"
+      ]
+    },
+    {
+      "id": "high",
+      "op": "max",
+      "args": [
+        "{{hi}}",
+        "{{c}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "subtract",
+      "args": [
+        "{{high}}",
+        "{{low}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Spannweite: {{result}}"
+}

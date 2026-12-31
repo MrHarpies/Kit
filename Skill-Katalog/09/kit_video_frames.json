@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_video_frames",
+  "title": "Video-Frames",
+  "summary": "Bildrate mal Dauer.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "fps",
+      "label": "Frames/s",
+      "type": "number",
+      "initial": "24"
+    },
+    {
+      "id": "seconds",
+      "label": "Sekunden",
+      "type": "number",
+      "initial": "12"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{fps}}",
+        "{{seconds}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Video-Frames: {{result}} Frames"
+}

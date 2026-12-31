@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_electric_energy",
+  "title": "Stromverbrauch",
+  "summary": "Leistung in Watt mal Nutzungsstunden, in kWh.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "watt",
+      "label": "Watt",
+      "type": "number",
+      "initial": "1000"
+    },
+    {
+      "id": "hours",
+      "label": "Stunden",
+      "type": "number",
+      "initial": "2.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "wh",
+      "op": "multiply",
+      "args": [
+        "{{watt}}",
+        "{{hours}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{wh}}",
+        "1000"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Stromverbrauch: {{result}} kWh"
+}

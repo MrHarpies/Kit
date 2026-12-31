@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import Foundation
+import CryptoKit
 
 // A declarative, bounded format: no scripts, file access or network operations.
 struct SkillField: Codable, Identifiable, Hashable {
@@ -27,7 +28,7 @@ struct SkillSpec: Codable, Identifiable, Hashable {
     let filename: String?
     var module: SkillModule? = nil
     var symbol: String {
-        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
+        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","calculator","cart","house","airplane","book","graduationcap","hammer","camera","checkmark.circle","folder","list.clipboard","curlybraces","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
     }
     func validate() throws {
         func validID(_ value: String) -> Bool { value.range(of: #"^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"#,options:.regularExpression) != nil }
@@ -50,8 +51,8 @@ struct SkillSpec: Codable, Identifiable, Hashable {
             }
         }
         for step in steps ?? [] {
-            guard validID(step.id), !ids.contains(step.id), ["add","subtract","multiply","divide","round","upper","lower","trim","replace","join","urlEncode","jsonEscape","csvEscape","icalEscape"].contains(step.op), step.args.count <= 12, step.args.allSatisfy({ $0.count <= 1000 }) else { throw KitError.message("Ungültiger Verarbeitungsschritt: \(step.id)") }
-            let arity: [String:Int] = ["add":2,"subtract":2,"multiply":2,"divide":2,"round":2,"upper":1,"lower":1,"trim":1,"replace":3,"urlEncode":1,"jsonEscape":1,"csvEscape":1,"icalEscape":1]
+            guard validID(step.id), !ids.contains(step.id), ["add","subtract","multiply","divide","round","upper","lower","trim","replace","join","urlEncode","jsonEscape","csvEscape","icalEscape","min","max","floor","ceil","remainder","absolute","length","wordCount","lineCount","sortLines","uniqueLines","nonemptyLines","normalizeSpace","slug","urlDecode","base64Encode","base64Decode","sha256","jsonPretty","jsonCompact"].contains(step.op), step.args.count <= 12, step.args.allSatisfy({ $0.count <= 1000 }) else { throw KitError.message("Ungültiger Verarbeitungsschritt: \(step.id)") }
+            let arity: [String:Int] = ["add":2,"subtract":2,"multiply":2,"divide":2,"round":2,"upper":1,"lower":1,"trim":1,"replace":3,"urlEncode":1,"jsonEscape":1,"csvEscape":1,"icalEscape":1,"min":2,"max":2,"floor":1,"ceil":1,"remainder":2,"absolute":1,"length":1,"wordCount":1,"lineCount":1,"sortLines":1,"uniqueLines":1,"nonemptyLines":1,"normalizeSpace":1,"slug":1,"urlDecode":1,"base64Encode":1,"base64Decode":1,"sha256":1,"jsonPretty":1,"jsonCompact":1]
             if let required = arity[step.op], step.args.count != required { throw KitError.message("Falsche Anzahl an Argumenten: \(step.op)") }
             if step.op == "join" && step.args.count < 2 { throw KitError.message("join benötigt Trennzeichen und mindestens einen Wert.") }
             for arg in step.args { try validateTemplate(arg, known: ids) }
@@ -100,6 +101,38 @@ struct SkillSpec: Codable, Identifiable, Hashable {
                 let result = step.op == "add" ? n[0]+n[1] : step.op == "subtract" ? n[0]-n[1] : step.op == "multiply" ? n[0]*n[1] : n[0]/n[1]
                 guard result.isFinite else { throw KitError.message("Zahl außerhalb des Bereichs.") }
                 value = String(result)
+            case "min", "max", "remainder":
+                let n = try numbers(2)
+                if step.op == "remainder" && n[1] == 0 { throw KitError.message("Division durch null.") }
+                let result = step.op == "min" ? min(n[0], n[1]) : step.op == "max" ? max(n[0], n[1]) : n[0].truncatingRemainder(dividingBy: n[1])
+                value = String(result)
+            case "floor", "ceil", "absolute":
+                let n = try numbers(1)[0]
+                value = String(step.op == "floor" ? floor(n) : step.op == "ceil" ? ceil(n) : abs(n))
+            case "length": value = String(a[0].count)
+            case "wordCount": value = String(a[0].split(whereSeparator: \.isWhitespace).count)
+            case "lineCount": value = String(a[0].isEmpty ? 0 : a[0].components(separatedBy: .newlines).count)
+            case "sortLines": value = a[0].components(separatedBy: .newlines).sorted().joined(separator: "\n")
+            case "uniqueLines":
+                var seen = Set<String>()
+                value = a[0].components(separatedBy: .newlines).filter { seen.insert($0).inserted }.joined(separator: "\n")
+            case "nonemptyLines": value = a[0].components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: "\n")
+            case "normalizeSpace": value = a[0].split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            case "slug":
+                let normalized = a[0].folding(options: [.diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased()
+                value = normalized.replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            case "urlDecode":
+                guard let decoded = a[0].removingPercentEncoding else { throw KitError.message("Ungültige URL-Kodierung.") }
+                value = decoded
+            case "base64Encode": value = Data(a[0].utf8).base64EncodedString()
+            case "base64Decode":
+                guard let decoded = Data(base64Encoded: a[0]), let string = String(data: decoded, encoding: .utf8) else { throw KitError.message("Ungültiger Base64-UTF-8-Text.") }
+                value = string
+            case "sha256": value = SHA256.hash(data: Data(a[0].utf8)).map { String(format: "%02x", $0) }.joined()
+            case "jsonPretty", "jsonCompact":
+                let object = try JSONSerialization.jsonObject(with: Data(a[0].utf8), options: [.fragmentsAllowed])
+                let options: JSONSerialization.WritingOptions = step.op == "jsonPretty" ? [.prettyPrinted, .sortedKeys, .fragmentsAllowed] : [.sortedKeys, .fragmentsAllowed]
+                value = String(decoding: try JSONSerialization.data(withJSONObject: object, options: options), as: UTF8.self)
             case "round":
                 let n = try numbers(2)
                 guard n[1] >= 0, n[1] <= 10, n[1].rounded() == n[1] else { throw KitError.message("Rundung: 0 bis 10 Nachkommastellen.") }
@@ -149,7 +182,7 @@ enum SkillStorage {
         if let index = skills.firstIndex(where: { $0.id == skill.id }) {
             skills[index] = skill
         } else {
-            guard skills.count < 100 else { throw KitError.message("Maximal 100 installierte Skills.") }
+            guard skills.count < 250 else { throw KitError.message("Maximal 250 installierte Skills.") }
             skills.append(skill)
         }
         let encoded = try JSONEncoder().encode(skills)
@@ -175,6 +208,7 @@ struct SkillInstallRequest: Identifiable {
     var visual = false
     var originalID: String? = nil
     var chooseSource = false
+    var catalogBatch: [SkillSpec]? = nil
 }
 
 struct SkillsTool: View {
@@ -193,6 +227,9 @@ struct SkillsTool: View {
         List {
             addSection
             Section {
+                NavigationLink { SkillCatalogView(stored: $stored) } label: {
+                    Label { VStack(alignment: .leading, spacing: 4) { Text("Skill-Katalog").font(.headline); Text("100 weitere lokale Werkzeuge").font(.subheadline).foregroundStyle(.secondary) } } icon: { Image(systemName: "square.grid.3x3.fill") }
+                }
                 NavigationLink { SkillFoldersView(stored: $stored) } label: { Label("Ordner verwalten", systemImage: "folder") }
                 NavigationLink { KitWikiView() } label: { Label("Wie erstelle ich Skills?", systemImage: "book.closed") }
             }

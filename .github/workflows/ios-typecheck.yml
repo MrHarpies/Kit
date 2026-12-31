@@ -6,6 +6,8 @@ on:
       - '.github/workflows/ios-typecheck.yml'
       - 'Kit.swiftpm/Sources/Kit/**'
       - 'Kit.swiftpm/Package.swift'
+      - 'Skill-Katalog/**'
+      - 'scripts/test_skill_engine.py'
 permissions:
   contents: read
 jobs:
@@ -24,3 +26,5 @@ jobs:
             -typecheck -parse-as-library -swift-version 5 \
             -target arm64-apple-ios26.0-simulator -sdk "$sdk" \
             Kit.swiftpm/Sources/Kit/*.swift
+      - name: Execute the actual Swift skill engine and folder data tests on macOS
+        run: python3 scripts/test_skill_engine.py

@@ -45,6 +45,7 @@ struct KitSettingsView: View {
                 } label: {
                     Label("Skills verwalten", systemImage: "puzzlepiece.extension")
                 }
+                NavigationLink { SkillCatalogView(stored: $storedSkills) } label: { Label("Skill-Katalog", systemImage: "square.grid.3x3.fill") }
                 NavigationLink {
                     SkillFoldersView(stored: $storedSkills)
                 } label: { Label("Skill-Ordner", systemImage: "folder") }
@@ -70,7 +71,7 @@ struct KitSettingsView: View {
                 Button("Favoriten zurücksetzen") { favoriteIDs = "calendar,qr,pdf,color" }
             }
             Section("Über Kit") {
-                LabeledContent("Version", value: "1.2")
+                LabeledContent("Version", value: "1.3")
             }
         }
         .navigationTitle("Einstellungen")

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "kit_query_string",
+  "title": "URL-Query erstellen",
+  "summary": "Zwei Schlüssel und Werte sicher kodieren.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "keya",
+      "label": "Schlüssel 1",
+      "type": "text",
+      "initial": "q"
+    },
+    {
+      "id": "valuea",
+      "label": "Wert 1",
+      "type": "text",
+      "initial": "Hallo Welt"
+    },
+    {
+      "id": "keyb",
+      "label": "Schlüssel 2",
+      "type": "text",
+      "initial": "lang"
+    },
+    {
+      "id": "valueb",
+      "label": "Wert 2",
+      "type": "text",
+      "initial": "de"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ka",
+      "op": "urlEncode",
+      "args": [
+        "{{keya}}"
+      ]
+    },
+    {
+      "id": "va",
+      "op": "urlEncode",
+      "args": [
+        "{{valuea}}"
+      ]
+    },
+    {
+      "id": "kb",
+      "op": "urlEncode",
+      "args": [
+        "{{keyb}}"
+      ]
+    },
+    {
+      "id": "vb",
+      "op": "urlEncode",
+      "args": [
+        "{{valueb}}"
+      ]
+    }
+  ],
+  "output": "?{{ka}}={{va}}&{{kb}}={{vb}}"
+}

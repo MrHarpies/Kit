@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_finish_hour",
+  "title": "Feierabend rechnerisch",
+  "summary": "Beginn plus Dauer und Pause (Dezimalstunden).",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "start",
+      "label": "Beginn",
+      "type": "number",
+      "initial": "8"
+    },
+    {
+      "id": "hours",
+      "label": "Arbeitsstunden",
+      "type": "number",
+      "initial": "7.5"
+    },
+    {
+      "id": "pause",
+      "label": "Pause Minuten",
+      "type": "number",
+      "initial": "30"
+    }
+  ],
+  "steps": [
+    {
+      "id": "p",
+      "op": "divide",
+      "args": [
+        "{{pause}}",
+        "60"
+      ]
+    },
+    {
+      "id": "end",
+      "op": "add",
+      "args": [
+        "{{start}}",
+        "{{hours}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "add",
+      "args": [
+        "{{end}}",
+        "{{p}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Feierabend rechnerisch: {{result}} h"
+}

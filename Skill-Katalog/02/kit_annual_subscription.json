@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "kit_annual_subscription",
+  "title": "Abo pro Jahr",
+  "summary": "Monatlichen Betrag hochrechnen.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "month",
+      "label": "Monatlicher Preis",
+      "type": "number",
+      "initial": "8.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{month}}",
+        "12"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Abo pro Jahr: {{result}} €/Jahr"
+}

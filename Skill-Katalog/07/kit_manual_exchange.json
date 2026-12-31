@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_manual_exchange",
+  "title": "Währungsumrechnung manuell",
+  "summary": "Mit einem selbst eingegebenen Kurs, ohne Live-Daten.",
+  "icon": "airplane",
+  "fields": [
+    {
+      "id": "amount",
+      "label": "Ausgangsbetrag",
+      "type": "number",
+      "initial": "100"
+    },
+    {
+      "id": "rate",
+      "label": "Zielwährung je Einheit",
+      "type": "number",
+      "initial": "1.1"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{amount}}",
+        "{{rate}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Währungsumrechnung manuell: {{result}} Zielwährung"
+}

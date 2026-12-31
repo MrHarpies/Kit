@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_price_100g",
+  "title": "Preis pro 100 Gramm",
+  "summary": "Packungspreis auf 100 g umrechnen.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "total",
+      "label": "Preis",
+      "type": "number",
+      "initial": "4.5"
+    },
+    {
+      "id": "grams",
+      "label": "Gramm",
+      "type": "number",
+      "initial": "250"
+    }
+  ],
+  "steps": [
+    {
+      "id": "unit",
+      "op": "divide",
+      "args": [
+        "{{total}}",
+        "{{grams}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{unit}}",
+        "100"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Preis pro 100 Gramm: {{result}} €"
+}

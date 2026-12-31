@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "kit_assignment_check",
+  "title": "Abgabe-Checkliste",
+  "summary": "Eigene Schritte einer Abgabe dokumentieren.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Aufgabe",
+      "type": "text",
+      "initial": "Hausarbeit"
+    },
+    {
+      "id": "due",
+      "label": "Termin",
+      "type": "text",
+      "initial": "Datum"
+    },
+    {
+      "id": "check",
+      "label": "Weitere Prüfung",
+      "type": "text",
+      "initial": "Quellen prüfen"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}} – {{due}}\n- [ ] Inhalt prüfen\n- [ ] Format prüfen\n- [ ] {{check}}\n- [ ] Abgeben",
+  "filename": "Abgabe.md"
+}

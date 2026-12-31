@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_empty_lines",
+  "title": "Leere Zeilen entfernen",
+  "summary": "Nur Zeilen mit Inhalt behalten.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "A\n\nB"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "nonemptyLines",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

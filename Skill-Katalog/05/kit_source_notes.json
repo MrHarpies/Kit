@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "kit_source_notes",
+  "title": "Quellennotiz",
+  "summary": "Notiz mit Quelle und eigenen Gedanken.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Quelle",
+      "type": "text",
+      "initial": "Autor:in, Jahr"
+    },
+    {
+      "id": "page",
+      "label": "Seite",
+      "type": "text",
+      "initial": "12"
+    },
+    {
+      "id": "note",
+      "label": "Eigene Notiz",
+      "type": "multiline",
+      "initial": "Stichpunkte"
+    }
+  ],
+  "steps": [],
+  "output": "# Quelle: {{source}}\nSeite: {{page}}\n\n{{note}}",
+  "filename": "Quellennotiz.md"
+}

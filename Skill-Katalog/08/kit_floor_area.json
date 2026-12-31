@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_floor_area",
+  "title": "Rechteckige Bodenfläche",
+  "summary": "Länge mal Breite.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "length",
+      "label": "Länge m",
+      "type": "number",
+      "initial": "4.5"
+    },
+    {
+      "id": "width",
+      "label": "Breite m",
+      "type": "number",
+      "initial": "3"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{length}}",
+        "{{width}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Rechteckige Bodenfläche: {{result}} m²"
+}

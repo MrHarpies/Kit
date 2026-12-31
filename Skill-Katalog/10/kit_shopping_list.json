@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "kit_shopping_list",
+  "title": "Einkaufsliste nach Bereichen",
+  "summary": "Lebensmittel, Haushalt und Sonstiges.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "food",
+      "label": "Lebensmittel",
+      "type": "multiline",
+      "initial": "Brot"
+    },
+    {
+      "id": "home",
+      "label": "Haushalt",
+      "type": "multiline",
+      "initial": "Seife"
+    },
+    {
+      "id": "other",
+      "label": "Sonstiges",
+      "type": "multiline",
+      "initial": "Stifte"
+    }
+  ],
+  "steps": [],
+  "output": "# Einkauf\n## Lebensmittel\n{{food}}\n## Haushalt\n{{home}}\n## Sonstiges\n{{other}}",
+  "filename": "Einkauf.md"
+}

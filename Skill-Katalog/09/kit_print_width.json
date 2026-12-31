@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "kit_print_width",
+  "title": "Druckgröße in cm",
+  "summary": "Pixel und DPI in Zentimeter umrechnen.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "pixels",
+      "label": "Pixel",
+      "type": "number",
+      "initial": "3000"
+    },
+    {
+      "id": "dpi",
+      "label": "DPI",
+      "type": "number",
+      "initial": "300"
+    }
+  ],
+  "steps": [
+    {
+      "id": "inch",
+      "op": "divide",
+      "args": [
+        "{{pixels}}",
+        "{{dpi}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{inch}}",
+        "2.54"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Druckgröße in cm: {{result}} cm"
+}

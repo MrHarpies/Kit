@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "kit_days_hours",
+  "title": "Tage in Stunden",
+  "summary": "Dauer in Tagen ohne Kalender- oder DST-Bezug.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "days",
+      "label": "Tage",
+      "type": "number",
+      "initial": "2.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{days}}",
+        "24"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Tage in Stunden: {{result}} h"
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_meeting_agenda",
+  "title": "Agenda vorbereiten",
+  "summary": "Besprechung mit drei Agenda-Punkten.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Titel",
+      "type": "text",
+      "initial": "Meeting"
+    },
+    {
+      "id": "a",
+      "label": "Punkt 1",
+      "type": "text",
+      "initial": "Check-in"
+    },
+    {
+      "id": "b",
+      "label": "Punkt 2",
+      "type": "text",
+      "initial": "Diskussion"
+    },
+    {
+      "id": "c",
+      "label": "Punkt 3",
+      "type": "text",
+      "initial": "Nächste Schritte"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}}\n1. {{a}}\n2. {{b}}\n3. {{c}}",
+  "filename": "Agenda.md"
+}

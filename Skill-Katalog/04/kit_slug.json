@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_slug",
+  "title": "URL-Kurzname erzeugen",
+  "summary": "ASCII-Slug aus einer Überschrift bilden.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Hallo Welt!"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "slug",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

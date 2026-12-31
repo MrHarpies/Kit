@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_photo_shotlist",
+  "title": "Foto-Shotlist",
+  "summary": "Drei geplante Motive strukturieren.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "project",
+      "label": "Projekt",
+      "type": "text",
+      "initial": "Fotos"
+    },
+    {
+      "id": "a",
+      "label": "Motiv 1",
+      "type": "text",
+      "initial": "Detail"
+    },
+    {
+      "id": "b",
+      "label": "Motiv 2",
+      "type": "text",
+      "initial": "Übersicht"
+    },
+    {
+      "id": "c",
+      "label": "Motiv 3",
+      "type": "text",
+      "initial": "Porträt"
+    }
+  ],
+  "steps": [],
+  "output": "# {{project}}\n- [ ] {{a}}\n- [ ] {{b}}\n- [ ] {{c}}",
+  "filename": "Shotlist.md"
+}

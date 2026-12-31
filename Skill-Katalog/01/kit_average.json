@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_average",
+  "title": "Durchschnitt von drei Werten",
+  "summary": "Arithmetisches Mittel.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "a",
+      "label": "Wert 1",
+      "type": "number",
+      "initial": "5"
+    },
+    {
+      "id": "b",
+      "label": "Wert 2",
+      "type": "number",
+      "initial": "7"
+    },
+    {
+      "id": "c",
+      "label": "Wert 3",
+      "type": "number",
+      "initial": "9"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sumab",
+      "op": "add",
+      "args": [
+        "{{a}}",
+        "{{b}}"
+      ]
+    },
+    {
+      "id": "sumabc",
+      "op": "add",
+      "args": [
+        "{{sumab}}",
+        "{{c}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{sumabc}}",
+        "3"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Durchschnitt von drei Werten: {{result}}"
+}

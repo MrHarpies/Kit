@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "kit_wall_area",
+  "title": "Wandfläche netto",
+  "summary": "Rechteckige Wandfläche minus Öffnungen.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "width",
+      "label": "Breite m",
+      "type": "number",
+      "initial": "5"
+    },
+    {
+      "id": "height",
+      "label": "Höhe m",
+      "type": "number",
+      "initial": "2.5"
+    },
+    {
+      "id": "openings",
+      "label": "Öffnungen m²",
+      "type": "number",
+      "initial": "2"
+    }
+  ],
+  "steps": [
+    {
+      "id": "gross",
+      "op": "multiply",
+      "args": [
+        "{{width}}",
+        "{{height}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "subtract",
+      "args": [
+        "{{gross}}",
+        "{{openings}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Wandfläche netto: {{result}} m²"
+}

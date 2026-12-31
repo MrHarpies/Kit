@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "kit_csv_keyvalue",
+  "title": "CSV-Schlüsselwert",
+  "summary": "Zwei CSV-Zellen sicher quotieren.",
+  "icon": "curlybraces",
+  "fields": [
+    {
+      "id": "key",
+      "label": "Schlüssel",
+      "type": "multiline",
+      "initial": "name"
+    },
+    {
+      "id": "value",
+      "label": "Wert",
+      "type": "multiline",
+      "initial": "Kit"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ca",
+      "op": "csvEscape",
+      "args": [
+        "{{key}}"
+      ]
+    },
+    {
+      "id": "cb",
+      "op": "csvEscape",
+      "args": [
+        "{{value}}"
+      ]
+    }
+  ],
+  "output": "Schlüssel,Wert\r\n{{ca}},{{cb}}",
+  "filename": "Daten.csv"
+}

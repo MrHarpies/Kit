@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "kit_research_log",
+  "title": "Rechercheprotokoll",
+  "summary": "Dokumentiert Suchbegriff, Quelle und Ergebnis.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "term",
+      "label": "Suchbegriff",
+      "type": "text",
+      "initial": "Thema"
+    },
+    {
+      "id": "source",
+      "label": "Quelle",
+      "type": "text",
+      "initial": "Bibliothek"
+    },
+    {
+      "id": "result",
+      "label": "Ergebnis",
+      "type": "multiline",
+      "initial": "Notizen"
+    }
+  ],
+  "steps": [],
+  "output": "# Recherche: {{term}}\nQuelle: {{source}}\n## Ergebnis\n{{result}}",
+  "filename": "Recherche.md"
+}

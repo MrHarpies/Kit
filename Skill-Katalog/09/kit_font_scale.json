@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_font_scale",
+  "title": "Typografie-Skalierung",
+  "summary": "Schriftgröße mit Skalierungsfaktor.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "size",
+      "label": "Ausgangsgröße pt",
+      "type": "number",
+      "initial": "16"
+    },
+    {
+      "id": "factor",
+      "label": "Faktor",
+      "type": "number",
+      "initial": "1.25"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{size}}",
+        "{{factor}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Typografie-Skalierung: {{result}} pt"
+}

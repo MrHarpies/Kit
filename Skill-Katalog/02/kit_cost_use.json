@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_cost_use",
+  "title": "Kosten pro Nutzung",
+  "summary": "Anschaffungspreis durch geplante Nutzungen.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "price",
+      "label": "Preis",
+      "type": "number",
+      "initial": "120"
+    },
+    {
+      "id": "uses",
+      "label": "Nutzungen",
+      "type": "number",
+      "initial": "30"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{price}}",
+        "{{uses}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Kosten pro Nutzung: {{result}} €"
+}

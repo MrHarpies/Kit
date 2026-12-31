@@ -110,3 +110,11 @@ Modul-Commit 9f50a24f466a379e33dbc45376a1b3d839645e45: statisches Review (529989
 - Statisches Review erfolgreich; Geräteprüfung Navigation, Suchfunktion und Kopieren offen.
 
 Navigation-Commit f54dd275c348f20df2cc9bd22d99881ac8929437: statisches Review (53001338554), iOS-26-Quelltypprüfung (53001338633) erfolgreich.
+
+
+Wiki-Commit 0c07e57c0419a2b069c46f4671062bacd72fe22f: statisches Review (53001640747), iOS-26-Quelltypprüfung (53001640780) erfolgreich.
+
+## 1.3 – Skill-Katalog
+
+- 100 tatsächlich implementierte und kuratierte deklarative Workflows in 10 Kategorien, jeder mit Beispielwert und Erwartungswert. Alle Manifestdateien und der eingebettete App-Katalog werden reproduzierbar generiert. Suchbarer Katalog, einzelne Installation oder Auswahl je Kategorie, 250 lokale Installationen möglich.
+- Zusätzliche begrenzte Text-, Zahlen- und Kodierungsoperationen, keine Netzfunktionen, keine fremde Codeausführung. Statische Prüfroutine und unabhängige Referenztests für alle 100 erfolgreich; Manifestparität zwischen Repo und eingebettetem Katalog erfolgreich. Neue CI-Stufe führt den echten Swift-Engine-Code und Ordnerzustände auf macOS aus. iPad-Benutzertests offen.

@@ -9,3 +9,5 @@ Willkommen! Kit ist eine native, lokal arbeitende Werkzeugsammlung. Die Hilfe is
 - [Datenschutz und Fehlerbehebung](Datenschutz-und-Fehlerbehebung.md)
 - [Skill-Format und Operationen](../SKILLS.md)
 - [Testplan](../TESTPLAN.md)
+
+- [100 weitere Skills im Katalog](../Skill-Katalog/README.md)

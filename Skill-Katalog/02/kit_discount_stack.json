@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "id": "kit_discount_stack",
+  "title": "Doppelrabatt",
+  "summary": "Zwei nacheinander angewandte Rabatte.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "price",
+      "label": "Preis",
+      "type": "number",
+      "initial": "100"
+    },
+    {
+      "id": "r1",
+      "label": "Rabatt 1 %",
+      "type": "number",
+      "initial": "10"
+    },
+    {
+      "id": "r2",
+      "label": "Rabatt 2 %",
+      "type": "number",
+      "initial": "20"
+    }
+  ],
+  "steps": [
+    {
+      "id": "a",
+      "op": "divide",
+      "args": [
+        "{{r1}}",
+        "100"
+      ]
+    },
+    {
+      "id": "b",
+      "op": "subtract",
+      "args": [
+        "1",
+        "{{a}}"
+      ]
+    },
+    {
+      "id": "c",
+      "op": "divide",
+      "args": [
+        "{{r2}}",
+        "100"
+      ]
+    },
+    {
+      "id": "d",
+      "op": "subtract",
+      "args": [
+        "1",
+        "{{c}}"
+      ]
+    },
+    {
+      "id": "e",
+      "op": "multiply",
+      "args": [
+        "{{price}}",
+        "{{b}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{e}}",
+        "{{d}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Doppelrabatt: {{result}} €"
+}

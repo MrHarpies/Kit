@@ -42,11 +42,17 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 | Scanner | VisionKit-Kamera, Bilder, lokale Vision-Texterkennung, PDF oder TXT |
 | Skills | Lokale JSON-Datei oder GitHub-Link, Prüfung, Installation, Ausführung, Vorlagen und visueller Editor |
 
-## Verwaltung (Version 1.2)
+## Verwaltung (Version 1.3)
 
 Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Der große Einstieg „Skill hinzufügen“ führt zur Quellenauswahl. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Öffentliche GitHub-Ordner und mehrere lokale Dateien (maximal 30) werden einzeln geprüft und können gesammelt installiert werden. Neue optionale Vorlagen: Rabattrechner, Rechnung teilen (inklusive Trinkgeld) und Markdown-Checkliste. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
 
 Passwörter bleiben nach der Generierung verdeckt, bis du horizontal wischst oder die barrierefreie Anzeigetaste nutzt. Du kannst sie wieder verbergen; beim Verlassen der aktiven App werden sie verdeckt. Der QR-Code bleibt unverändert.
+
+## 100 zusätzliche Skills (1.3)
+
+Der [Skill-Katalog](Skill-Katalog/README.md) umfasst genau 100 zusätzliche, optionale JSON-Workflows in zehn Kategorien. In der App unter **Einstellungen → Skill-Katalog** oder **Skills verwalten → Skill-Katalog** suchen, einzeln bearbeiten/installieren oder eine Kategorie gesammelt auswählen. Jeder Skill hat ein konkretes Beispiel mit überprüfbarem Resultat. Kein zusätzlicher Netzwerkzugriff. Bis zu 250 installierte Skills.
+
+Eigene Skill-Ordner sind in der Sidebar und der Übersicht sichtbar; in Einstellungen entstehen und verwalten sich Ordner, ohne Skills zu löschen. Die Suche liegt auf dem iPad in der Sidebar; auf kleinen Geräten im Werkzeugbereich. Die Stoppuhr hat ein Zifferblatt mit Zwischenzeit, Rundenübersicht, schnellster und langsamster Runde.
 
 ## Native Skill-Module (Format 2)
 

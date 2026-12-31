@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_weekly_hours",
+  "title": "Wochenstunden",
+  "summary": "Gleich lange Arbeitstage hochrechnen.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "hours",
+      "label": "Stunden/Tag",
+      "type": "number",
+      "initial": "7.5"
+    },
+    {
+      "id": "days",
+      "label": "Tage",
+      "type": "number",
+      "initial": "5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{hours}}",
+        "{{days}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Wochenstunden: {{result}} h"
+}

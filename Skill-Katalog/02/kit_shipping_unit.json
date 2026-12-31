@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "kit_shipping_unit",
+  "title": "Versand je Artikel",
+  "summary": "Versandkosten auf identische Artikel verteilen.",
+  "icon": "cart",
+  "fields": [
+    {
+      "id": "shipping",
+      "label": "Versand",
+      "type": "number",
+      "initial": "9"
+    },
+    {
+      "id": "count",
+      "label": "Artikel",
+      "type": "number",
+      "initial": "3"
+    }
+  ],
+  "steps": [
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{shipping}}",
+        "{{count}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Versand je Artikel: {{result}} €"
+}

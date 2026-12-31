@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "kit_box_volume",
+  "title": "Volumen eines Quaders",
+  "summary": "Innenmaße in cm nach Liter umrechnen.",
+  "icon": "house",
+  "fields": [
+    {
+      "id": "l",
+      "label": "Länge cm",
+      "type": "number",
+      "initial": "40"
+    },
+    {
+      "id": "w",
+      "label": "Breite cm",
+      "type": "number",
+      "initial": "30"
+    },
+    {
+      "id": "h",
+      "label": "Höhe cm",
+      "type": "number",
+      "initial": "20"
+    }
+  ],
+  "steps": [
+    {
+      "id": "base",
+      "op": "multiply",
+      "args": [
+        "{{l}}",
+        "{{w}}"
+      ]
+    },
+    {
+      "id": "cm3",
+      "op": "multiply",
+      "args": [
+        "{{base}}",
+        "{{h}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "divide",
+      "args": [
+        "{{cm3}}",
+        "1000"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Volumen eines Quaders: {{result}} l"
+}

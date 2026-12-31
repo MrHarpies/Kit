@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_meeting_minutes",
+  "title": "Besprechungsprotokoll",
+  "summary": "Agenda, Entscheidungen und Aufgaben dokumentieren.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Besprechung",
+      "type": "text",
+      "initial": "Team"
+    },
+    {
+      "id": "agenda",
+      "label": "Agenda",
+      "type": "multiline",
+      "initial": "Themen"
+    },
+    {
+      "id": "decisions",
+      "label": "Entscheidungen",
+      "type": "multiline",
+      "initial": "Beschlüsse"
+    },
+    {
+      "id": "todos",
+      "label": "Aufgaben",
+      "type": "multiline",
+      "initial": "Aufgaben"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}}\n## Agenda\n{{agenda}}\n## Entscheidungen\n{{decisions}}\n## Aufgaben\n{{todos}}",
+  "filename": "Protokoll.md"
+}

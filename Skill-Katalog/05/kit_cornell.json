@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_cornell",
+  "title": "Cornell-Notizen",
+  "summary": "Schlüsselbegriffe, Notizen und Zusammenfassung.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Thema",
+      "type": "text",
+      "initial": "Seminar"
+    },
+    {
+      "id": "cues",
+      "label": "Schlüsselbegriffe",
+      "type": "multiline",
+      "initial": "Begriffe"
+    },
+    {
+      "id": "notes",
+      "label": "Notizen",
+      "type": "multiline",
+      "initial": "Inhalt"
+    },
+    {
+      "id": "summary",
+      "label": "Zusammenfassung",
+      "type": "multiline",
+      "initial": "Fazit"
+    }
+  ],
+  "steps": [],
+  "output": "# {{title}}\n## Schlüsselbegriffe\n{{cues}}\n## Notizen\n{{notes}}\n## Zusammenfassung\n{{summary}}",
+  "filename": "Cornell.md"
+}

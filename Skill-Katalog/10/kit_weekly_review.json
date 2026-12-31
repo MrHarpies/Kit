@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "kit_weekly_review",
+  "title": "Wochenrückblick",
+  "summary": "Erfolge, Herausforderungen und nächste Priorität.",
+  "icon": "list.clipboard",
+  "fields": [
+    {
+      "id": "win",
+      "label": "Erfolg",
+      "type": "multiline",
+      "initial": "Projekt abgeschlossen"
+    },
+    {
+      "id": "challenge",
+      "label": "Herausforderung",
+      "type": "multiline",
+      "initial": "Zeitplanung"
+    },
+    {
+      "id": "next",
+      "label": "Priorität",
+      "type": "multiline",
+      "initial": "Nächste Woche"
+    }
+  ],
+  "steps": [],
+  "output": "# Wochenrückblick\n## Erfolge\n{{win}}\n## Herausforderungen\n{{challenge}}\n## Priorität\n{{next}}",
+  "filename": "Wochenrueckblick.md"
+}

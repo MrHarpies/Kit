@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "kit_replace_text",
+  "title": "Suchen und ersetzen",
+  "summary": "Wörtlichen Suchtext ersetzen.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Hallo Welt"
+    },
+    {
+      "id": "find",
+      "label": "Suchen",
+      "type": "text",
+      "initial": "Welt"
+    },
+    {
+      "id": "replacement",
+      "label": "Ersetzen durch",
+      "type": "text",
+      "initial": "Kit"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "replace",
+      "args": [
+        "{{source}}",
+        "{{find}}",
+        "{{replacement}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

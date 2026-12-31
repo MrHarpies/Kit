@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "kit_resize_height",
+  "title": "Proportionale Bildhöhe",
+  "summary": "Neue Höhe bei gewünschter Breite.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "w",
+      "label": "Originalbreite",
+      "type": "number",
+      "initial": "1920"
+    },
+    {
+      "id": "h",
+      "label": "Originalhöhe",
+      "type": "number",
+      "initial": "1080"
+    },
+    {
+      "id": "target",
+      "label": "Zielbreite",
+      "type": "number",
+      "initial": "960"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ratio",
+      "op": "divide",
+      "args": [
+        "{{target}}",
+        "{{w}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{h}}",
+        "{{ratio}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "0"
+      ]
+    }
+  ],
+  "output": "Proportionale Bildhöhe: {{result}} px"
+}

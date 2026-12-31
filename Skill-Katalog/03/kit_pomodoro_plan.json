@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "kit_pomodoro_plan",
+  "title": "Pomodoro Gesamtzeit",
+  "summary": "Fokus plus Pause zwischen den Blöcken.",
+  "icon": "clock",
+  "fields": [
+    {
+      "id": "blocks",
+      "label": "Blöcke (mind. 1)",
+      "type": "number",
+      "initial": "4"
+    },
+    {
+      "id": "focus",
+      "label": "Fokusminuten",
+      "type": "number",
+      "initial": "25"
+    },
+    {
+      "id": "break",
+      "label": "Pausenminuten",
+      "type": "number",
+      "initial": "5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "gaps",
+      "op": "subtract",
+      "args": [
+        "{{blocks}}",
+        "1"
+      ]
+    },
+    {
+      "id": "focusall",
+      "op": "multiply",
+      "args": [
+        "{{blocks}}",
+        "{{focus}}"
+      ]
+    },
+    {
+      "id": "breakall",
+      "op": "multiply",
+      "args": [
+        "{{gaps}}",
+        "{{break}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "add",
+      "args": [
+        "{{focusall}}",
+        "{{breakall}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Pomodoro Gesamtzeit: {{result}} min"
+}

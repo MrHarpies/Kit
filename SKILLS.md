@@ -87,3 +87,23 @@ Version 1 bleibt kompatibel. Über Skill hinzufügen → Natives Modul konfiguri
 - `kind: stopwatch`: `lapLimit` optional, 1 bis 100 (Standard 30). Kein Netzwerk.
 - Felder müssen leer sein, output leer, keine Verarbeitungsschritte oder Dateiname. Unbekannte Modultypen / Profile werden abgewiesen. Die JSON-Dateien können wie bisher importiert und im Editor verändert werden.
 - Entwickler:innen: Neue Modultypen in `SkillModules.swift` (Kind, Konfiguration, Validator, Router), eigener SwiftUI-View und ggf. Service, Offenlegung erforderlicher Fähigkeiten in der Installationsvorschau sowie Beispielmanifest und Tests ergänzen. Ein Kit-Update ist für neuartige native Fähigkeiten erforderlich. Keine Laufzeit-Ausführung von heruntergeladenem Code. Apple App Review Guideline 2.5.2: https://developer.apple.com/app-store/review/guidelines/
+
+
+## Erweiterungen in Kit 1.3
+
+Der [Katalog mit 100 weiteren Skills](Skill-Katalog/README.md) enthält zehn Ordner mit je zehn JSON-Dateien, die einzeln oder in der App gesammelt installierbar sind. Neue Format-1-Operationen benötigen Kit 1.3 oder neuer; alte Definitionen bleiben kompatibel.
+
+| Operation | Argumente | Funktion |
+|---|---|---|
+| min / max | 2 Zahlen | Minimum / Maximum |
+| floor / ceil / absolute | 1 Zahl | Abrunden / Aufrunden / Betrag |
+| remainder | 2 Zahlen | Rest, Divisor darf nicht null sein |
+| length / wordCount / lineCount | Text | Zeichen (Graphemcluster), Wörter (Leerraum), Zeilen |
+| sortLines / uniqueLines / nonemptyLines | Text | Sortieren, Deduplizieren, leere Zeilen entfernen |
+| normalizeSpace / slug | Text | Leerraum vereinheitlichen / ASCII-Kurzname |
+| urlDecode | Text | Prozentkodierung dekodieren |
+| base64Encode / base64Decode | UTF-8-Text | Base64 kodieren / dekodieren |
+| sha256 | UTF-8-Text | SHA-256 als Hex |
+| jsonPretty / jsonCompact | JSON-Text | Validieren und formatieren / komprimieren |
+
+Die Formeln nutzen Double und gerundete Anzeigen, keine exakte Buchhaltungs- oder Finanzengine. Plausible Eingaben, insbesondere positive Mengen und Nenner, bleiben Voraussetzung; Division durch null wird abgelehnt. Texte und Ergebnisse sind weiterhin begrenzt. `scripts/generate_catalog.py` reproduziert alle Dateien und den in Swift gebündelten Katalog. Die Referenzfixtures befinden sich im Katalog-Wurzelordner, nicht in den importierbaren Themenordnern.

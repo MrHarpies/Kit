@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kit_design_brief",
+  "title": "Design-Briefing",
+  "summary": "Zielgruppe, Stil, Deliverable und Anforderungen.",
+  "icon": "camera",
+  "fields": [
+    {
+      "id": "project",
+      "label": "Projekt",
+      "type": "text",
+      "initial": "Kit"
+    },
+    {
+      "id": "audience",
+      "label": "Zielgruppe",
+      "type": "text",
+      "initial": "iPad-Nutzende"
+    },
+    {
+      "id": "style",
+      "label": "Stil",
+      "type": "text",
+      "initial": "Minimal"
+    },
+    {
+      "id": "deliverable",
+      "label": "Ergebnis",
+      "type": "multiline",
+      "initial": "Entwurf"
+    }
+  ],
+  "steps": [],
+  "output": "# {{project}}\n## Zielgruppe\n{{audience}}\n## Stil\n{{style}}\n## Ergebnis\n{{deliverable}}",
+  "filename": "Briefing.md"
+}

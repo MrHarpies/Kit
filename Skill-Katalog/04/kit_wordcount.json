@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "kit_wordcount",
+  "title": "Wörter zählen",
+  "summary": "Durch Leerraum getrennte Wörter zählen.",
+  "icon": "textformat",
+  "fields": [
+    {
+      "id": "source",
+      "label": "Text",
+      "type": "multiline",
+      "initial": "Hallo liebe Welt"
+    }
+  ],
+  "steps": [
+    {
+      "id": "result",
+      "op": "wordCount",
+      "args": [
+        "{{source}}"
+      ]
+    }
+  ],
+  "output": "{{result}}"
+}

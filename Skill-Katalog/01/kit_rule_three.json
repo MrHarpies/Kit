@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "kit_rule_three",
+  "title": "Dreisatz",
+  "summary": "Proportionalen Wert bestimmen.",
+  "icon": "calculator",
+  "fields": [
+    {
+      "id": "a",
+      "label": "Ausgangsmenge",
+      "type": "number",
+      "initial": "4"
+    },
+    {
+      "id": "b",
+      "label": "Ausgangswert",
+      "type": "number",
+      "initial": "12"
+    },
+    {
+      "id": "c",
+      "label": "Zielmenge",
+      "type": "number",
+      "initial": "7"
+    }
+  ],
+  "steps": [
+    {
+      "id": "rate",
+      "op": "divide",
+      "args": [
+        "{{b}}",
+        "{{a}}"
+      ]
+    },
+    {
+      "id": "answer",
+      "op": "multiply",
+      "args": [
+        "{{rate}}",
+        "{{c}}"
+      ]
+    },
+    {
+      "id": "result",
+      "op": "round",
+      "args": [
+        "{{answer}}",
+        "2"
+      ]
+    }
+  ],
+  "output": "Dreisatz: {{result}}"
+}

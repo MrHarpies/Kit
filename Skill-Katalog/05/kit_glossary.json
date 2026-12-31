@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "kit_glossary",
+  "title": "Glossareintrag",
+  "summary": "Begriff und Definition als CSV.",
+  "icon": "graduationcap",
+  "fields": [
+    {
+      "id": "term",
+      "label": "Begriff",
+      "type": "multiline",
+      "initial": "Partizipation"
+    },
+    {
+      "id": "definition",
+      "label": "Definition",
+      "type": "multiline",
+      "initial": "Beteiligung"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ca",
+      "op": "csvEscape",
+      "args": [
+        "{{term}}"
+      ]
+    },
+    {
+      "id": "cb",
+      "op": "csvEscape",
+      "args": [
+        "{{definition}}"
+      ]
+    }
+  ],
+  "output": "Begriff,Definition\r\n{{ca}},{{cb}}",
+  "filename": "Glossar.csv"
+}
