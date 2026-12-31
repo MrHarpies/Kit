@@ -64,3 +64,7 @@ Die erste 1.1-Änderung (bfa2a0170dc822450029e5365504fd539db455d0) hat beide Git
 - Rabattrechner, Rechnung teilen und Markdown-Checkliste als integrierte, optionale JSON-Vorlagen. Keine neue native Systemberechtigung, keine Netzwerkverbindung für deren Verwendung. Neue unabhängige Referenztests für Rabatt und Rechnungsteilung erfolgreich; tatsächliche Ausführung der Swift-Engine am Gerät noch offen.
 
 Passwort-Commit f9075f05eeb7f0ee4c1e57d740ff034a73952be7: statisches GitHub-Review (52996066161) und iOS-SDK-Quelltypprüfung (52996066141) erfolgreich.
+
+Nachreview: Bei Änderung eines gerade geöffneten JSON-Skills wird dessen Formular anhand der vollständigen Definition neu aufgebaut, um alte Eingaben und Exporte nicht weiterzuverwenden. Neue Vorlagensymbole in die bestehende Symbol-Allowlist übernommen.
+
+Vorlagen-Commit 20a0f7013173c2491dec1191cec81d3419c79144: statisches GitHub-Review (52996233686) und iOS-SDK-Quelltypprüfung (52996233757) erfolgreich.

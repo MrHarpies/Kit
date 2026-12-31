@@ -3,19 +3,19 @@ import UniformTypeIdentifiers
 import Foundation
 
 // A declarative, bounded format: no scripts, file access or network operations.
-struct SkillField: Codable, Identifiable {
+struct SkillField: Codable, Identifiable, Hashable {
     let id: String
     let label: String
     let type: String
     var initial: String?
     var choices: [String]?
 }
-struct SkillStep: Codable {
+struct SkillStep: Codable, Hashable {
     let id: String
     let op: String
     let args: [String]
 }
-struct SkillSpec: Codable, Identifiable {
+struct SkillSpec: Codable, Identifiable, Hashable {
     let version: Int
     let id: String
     let title: String
@@ -26,7 +26,7 @@ struct SkillSpec: Codable, Identifiable {
     let output: String
     let filename: String?
     var symbol: String {
-        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
+        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
     }
     func validate() throws {
         func validID(_ value: String) -> Bool { value.range(of: #"^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"#,options:.regularExpression) != nil }

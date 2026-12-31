@@ -306,7 +306,7 @@ private struct VisualSkillDraft {
 private struct VisualSkillEditor: View {
     @Binding var draft: VisualSkillDraft
     private let icons = ["sparkles", "doc.text", "calendar", "number", "list.bullet", "paintpalette",
-                         "link", "clock", "textformat", "checklist", "puzzlepiece.extension"]
+                         "link", "clock", "textformat", "checklist", "tag", "person.2", "puzzlepiece.extension"]
 
     var body: some View {
         Form {
