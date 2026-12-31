@@ -25,12 +25,23 @@ struct SkillSpec: Codable, Identifiable, Hashable {
     let steps: [SkillStep]?
     let output: String
     let filename: String?
+    var module: SkillModule? = nil
     var symbol: String {
-        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
+        ["doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","sparkles","checklist","tag","person.2","speedometer","stopwatch","puzzlepiece.extension"].contains(icon) ? icon : "puzzlepiece.extension"
     }
     func validate() throws {
         func validID(_ value: String) -> Bool { value.range(of: #"^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"#,options:.regularExpression) != nil }
-        guard version == 1, validID(id), !title.isEmpty, title.count <= 80, summary.count <= 300, !fields.isEmpty, fields.count <= 20, (steps?.count ?? 0) <= 30, output.count <= 12000 else { throw KitError.message("Skill-Format ungültig oder zu groß.") }
+        guard validID(id), !title.isEmpty, title.count <= 80, summary.count <= 300 else {
+            throw KitError.message("Ungültige Skill-Metadaten.")
+        }
+        if version == 2 {
+            guard let module, fields.isEmpty, steps?.isEmpty != false, output.isEmpty, filename == nil else {
+                throw KitError.message("Format 2 benötigt ein Modul und keine Formularfelder, Schritte oder Datei-Ausgabe.")
+            }
+            try module.validate()
+            return
+        }
+        guard version == 1, module == nil, !fields.isEmpty, fields.count <= 20, (steps?.count ?? 0) <= 30, output.count <= 12000 else { throw KitError.message("Skill-Format ungültig oder zu groß.") }
         var ids = Set<String>()
         for field in fields {
             guard validID(field.id), ids.insert(field.id).inserted, !field.label.isEmpty, field.label.count <= 100, ["text","multiline","number","toggle","choice","date"].contains(field.type), (field.initial?.count ?? 0) <= 4000 else { throw KitError.message("Ungültiges Eingabefeld: \(field.id)") }
@@ -60,6 +71,7 @@ struct SkillSpec: Codable, Identifiable, Hashable {
         }
     }
     func render(_ values: [String:String]) throws -> String {
+        guard version == 1 else { throw KitError.message("Native Module werden über ihre eigene Oberfläche ausgeführt.") }
         var context = values
         func expand(_ value:String) throws -> String {
             let regex = try! NSRegularExpression(pattern: #"\{\{([a-zA-Z][a-zA-Z0-9_-]*)\}\}"#)
@@ -563,7 +575,38 @@ enum SkillTemplates {
       "filename": "Rechnung.txt"
     }
     """#
+    static let speedtest = #"""
+    {
+      "version": 2,
+      "id": "speedtest",
+      "title": "Internet-Speedtest",
+      "summary": "Download, Upload und HTTP-Latenz messen.",
+      "icon": "speedometer",
+      "fields": [],
+      "output": "",
+      "module": {
+        "kind": "speedTest",
+        "profile": "quick",
+        "upload": true
+      }
+    }
+    """#
+    static let stopwatch = #"""
+    {
+      "version": 2,
+      "id": "stopwatch",
+      "title": "Stoppuhr",
+      "summary": "Zeit und Runden lokal messen.",
+      "icon": "stopwatch",
+      "fields": [],
+      "output": "",
+      "module": {
+        "kind": "stopwatch",
+        "lapLimit": 30
+      }
+    }
+    """#
     struct Template { let name:String; let icon:String; let json:String }
-    static let all = [Template(name:"Notizexport",icon:"doc.text",json:note),Template(name:"Preisrechner",icon:"number",json:total),Template(name:"CSV-Kontakt",icon:"list.bullet",json:csv), Template(name:"Checkliste",icon:"checklist",json:checklist), Template(name:"Rabattrechner",icon:"tag",json:discount), Template(name:"Rechnung teilen",icon:"person.2",json:split_bill)]
+    static let all = [Template(name:"Notizexport",icon:"doc.text",json:note),Template(name:"Preisrechner",icon:"number",json:total),Template(name:"CSV-Kontakt",icon:"list.bullet",json:csv), Template(name:"Checkliste",icon:"checklist",json:checklist), Template(name:"Rabattrechner",icon:"tag",json:discount), Template(name:"Rechnung teilen",icon:"person.2",json:split_bill), Template(name:"Internet-Speedtest",icon:"speedometer",json:speedtest), Template(name:"Stoppuhr",icon:"stopwatch",json:stopwatch)]
 }
 

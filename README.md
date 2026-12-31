@@ -15,7 +15,7 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 - Alternativ Xcode 26 oder neuer auf dem Mac mit iOS-26-SDK; App Playground öffnen.
 - AppleProductTypes ist ein App-Playground-Manifest, kein gewöhnliches SwiftPM-Kommandozeilenprogramm.
 - Swift-tools-version 5.9 bezeichnet den Manifest-/Sprachmodus, nicht das SDK. Ein älteres SDK kennt Liquid Glass nicht.
-- Keine externen Pakete, kein Konto. Kein signiertes IPA und keine App-Store-Veröffentlichung.
+- Keine externen Pakete, kein Konto. GitHub-Importe und der optionale Internet-Speedtest benötigen eine ausdrücklich gestartete Netzwerkverbindung. Kein signiertes IPA und keine App-Store-Veröffentlichung.
 - Die konkrete SDK-Version in deiner Swift-Playground-App kann erst am Gerät geprüft werden.
 
 ## Werkzeuge
@@ -38,11 +38,19 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 | Scanner | VisionKit-Kamera, Bilder, lokale Vision-Texterkennung, PDF oder TXT |
 | Skills | Lokale JSON-Datei oder GitHub-Link, Prüfung, Installation, Ausführung, Vorlagen und visueller Editor |
 
-## Verwaltung (Version 1.1)
+## Verwaltung (Version 1.2)
 
-Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Neue optionale Vorlagen: Rabattrechner, Rechnung teilen (inklusive Trinkgeld) und Markdown-Checkliste. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
+Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Der große Einstieg „Skill hinzufügen“ führt zur Quellenauswahl. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Öffentliche GitHub-Ordner und mehrere lokale Dateien (maximal 30) werden einzeln geprüft und können gesammelt installiert werden. Neue optionale Vorlagen: Rabattrechner, Rechnung teilen (inklusive Trinkgeld) und Markdown-Checkliste. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
 
 Passwörter bleiben nach der Generierung verdeckt, bis du horizontal wischst oder die barrierefreie Anzeigetaste nutzt. Du kannst sie wieder verbergen; beim Verlassen der aktiven App werden sie verdeckt. Der QR-Code bleibt unverändert.
+
+## Native Skill-Module (Format 2)
+
+Neben den beliebig konfigurierbaren Formular-Workflows aus Format 1 unterstützt Kit installierbare, typisierte Modul-Manifeste. Die native Oberfläche und Funktion sind in der App kompiliert. Zwei Beispiele: **Internet-Speedtest** (Download, optional Upload, HTTP-Latenz und Schwankung, Abbruch, Ergebnis teilen) und **Stoppuhr** (Runden). Beide liegen als JSON im Ordner Skill-Vorlagen und sind direkt in der App installierbar.
+
+Der Speedtest ist eine bewusst gestartete Ausnahme zum Offline-Prinzip: Er kontaktiert die dokumentierten Cloudflare-Messendpunkte, sendet ausschließlich Testdaten, und der Server erhält deine IP-Adresse. Schnell ca. 2–3 MB, ausführlich ca. 20–25 MB plus HTTP/TLS-Overhead. Kein Tracking durch Kit. Die Werte sind HTTP-Schätzungen, keine garantierte Leitungsrate. Mobilfunk ist standardmäßig aus. Endpunkte: https://github.com/cloudflare/speedtest/blob/main/README.md. Kein externes SDK.
+
+Weitere native Modultypen werden in Swift hinzugefügt und in einer neuen App-Version freigegeben. Ein JSON-Manifest darf keinen fremden Swift- oder JavaScript-Code ausführen.
 
 ## Design
 

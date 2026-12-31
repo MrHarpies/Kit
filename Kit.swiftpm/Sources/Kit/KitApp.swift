@@ -269,7 +269,12 @@ struct KitRoot: View {
     @ViewBuilder private func toolContent(_ item: LibraryItem) -> some View {
         switch item {
         case .native(let tool): ToolScreen(tool: tool)
-        case .custom(let skill): SkillRunner(skill: skill).id(skill)
+        case .custom(let skill):
+            if let module = skill.module {
+                SkillModuleView(skill: skill, module: module).id(skill)
+            } else {
+                SkillRunner(skill: skill).id(skill)
+            }
         }
     }
 

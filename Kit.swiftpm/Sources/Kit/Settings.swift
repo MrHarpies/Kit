@@ -58,13 +58,13 @@ struct KitSettingsView: View {
             }
             Section("Datenschutz") {
                 Label("Verarbeitung auf diesem Gerät", systemImage: "iphone")
-                Text("Favoriten, Verlauf, installierte Skills und die Anzahl der Werkzeugaufrufe werden lokal gespeichert. Eingaben, Passwörter und Ergebnisse werden nicht für die Statistik erfasst. Nur bei ausdrücklich gestartetem GitHub-Import wird eine Netzwerkverbindung aufgebaut.")
+                Text("Favoriten, Verlauf, installierte Skills und die Anzahl der Werkzeugaufrufe werden lokal gespeichert. Eingaben, Passwörter und Ergebnisse werden nicht für die Statistik erfasst. Nur bei ausdrücklich gestartetem GitHub-Import oder Speedtest wird eine Netzwerkverbindung aufgebaut. Der Speedtest kontaktiert Cloudflare; der Anbieter erhält deine IP-Adresse.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Verlauf löschen", role: .destructive) { historyIDs = "" }
                 Button("Favoriten zurücksetzen") { favoriteIDs = "calendar,qr,pdf,color" }
             }
             Section("Über Kit") {
-                LabeledContent("Version", value: "1.1")
+                LabeledContent("Version", value: "1.2")
             }
         }
         .navigationTitle("Einstellungen")

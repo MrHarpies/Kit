@@ -81,3 +81,11 @@ Einstieg-Commit a882b62d0dfb3b3c93e58c8038b36de38179fdce: statisches Review (529
 
 - Öffentliche GitHub-Ordnerlinks und Repository-Wurzeln über GitHub Contents API, maximal 30 direkte JSON-Dateien, je maximal 64 KB; Unterordner werden nicht durchlaufen. Lokale Mehrfachauswahl ebenfalls möglich. Alle Dateien werden vor Speicherung geprüft, doppelte IDs im Batch ausgeschlossen und einzelne Fehler angezeigt.
 - Vorhandene Installationen sind zunächst abgewählt; explizite Auswahl erlaubt Updates. Batch wird erst nach komplett erfolgreicher Verarbeitung geschrieben. Netzwerk und Dateigrößen begrenzt, Weiterleitungen abgelehnt. Statische Prüfung erfolgreich; tatsächlicher GitHub-API-Import, Dateiauswahl und UI-Gerätetest offen.
+
+Mehrfachimport-Commit c0b8cd35329ab30a5d525618a8a883595a3c6f4d: statisches Review (52998352637), iOS-26-Quelltypprüfung (52998352622) erfolgreich.
+
+## 1.2 – Native Modularchitektur
+
+- Abwärtskompatible v2-Manifest-Auswahl über eine typisierte Allowlist. Stoppuhr und Speedtest als optionale Beispiele, keine neu geladenen ausführbaren Programme. Native SwiftUI-Oberflächen, offen sichtbare Netzwerkfähigkeit.
+- Speedtest: ausdrücklicher Start, feste dokumentierte Cloudflare-Endpunkte, begrenzte Nutzdaten, HTTP-Antwortzeit statt ICMP-Ping, Upload optional, Mobilfunk standardmäßig deaktiviert, temporäre Daten und Abbruch bei Wechsel/Background. Kein Konto und keine App-Telemetrie; Cloudflare sieht IP-Adresse.
+- Statische Referenztests für v1/v2 und Mbit/s-Umrechnung; echte Netzwerkentfernung, Genauigkeit, Download-/Upload-Laufzeit und Geräte-UI nicht ausgeführt. Apple-SDK-Typprüfung über GitHub Actions vorgesehen.

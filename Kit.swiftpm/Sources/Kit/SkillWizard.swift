@@ -232,6 +232,7 @@ struct SkillInstallWizard: View {
                             VStack(alignment: .leading, spacing: 5) {
                                 Label(skill.title, systemImage: skill.symbol).font(.headline)
                                 Text(skill.summary).font(.subheadline).foregroundStyle(.secondary)
+                                if let module = skill.module { Text(module.kind.disclosure).font(.caption).foregroundStyle(.secondary) }
                                 Text(existing.contains(skill.id) ? "Aktualisierung · " + entry.filename : "Neu · " + entry.filename)
                                     .font(.caption).foregroundStyle(.secondary)
                             }
@@ -449,15 +450,23 @@ private struct SkillInstallReview: View {
                     }
                 }
             }
-            Section("Eingaben") {
-                ForEach(skill.fields) { field in
-                    LabeledContent(field.label, value: field.type)
+            if let module = skill.module {
+                Section("Natives Modul") {
+                    LabeledContent("Funktion", value: module.kind.title)
+                    Label(module.kind.disclosure, systemImage: module.kind == .speedTest ? "network" : "iphone")
+                        .foregroundStyle(.secondary)
                 }
-            }
-            Section("Ausgabe") {
-                Text(skill.output).font(.system(.footnote, design: .monospaced))
-                if let filename = skill.filename { LabeledContent("Datei", value: filename) }
-                if let steps = skill.steps { LabeledContent("Verarbeitungsschritte", value: String(steps.count)) }
+            } else {
+                Section("Eingaben") {
+                    ForEach(skill.fields) { field in
+                        LabeledContent(field.label, value: field.type)
+                    }
+                }
+                Section("Ausgabe") {
+                    Text(skill.output).font(.system(.footnote, design: .monospaced))
+                    if let filename = skill.filename { LabeledContent("Datei", value: filename) }
+                    if let steps = skill.steps { LabeledContent("Verarbeitungsschritte", value: String(steps.count)) }
+                }
             }
             if replacing {
                 Section {

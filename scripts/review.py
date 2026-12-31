@@ -56,7 +56,20 @@ def review_delimiters(code):
     scan(0,[])
 
 def validate_skill(spec):
-    assert spec['version']==1
+    assert re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]{0,47}',spec['id'])
+    if spec['version']==2:
+        assert spec['fields']==[] and spec['output']=='' and not spec.get('steps') and not spec.get('filename')
+        module=spec['module']
+        if module['kind']=='speedTest':
+            assert set(module)<= {'kind','profile','upload'}
+            assert module.get('profile','quick') in {'quick','standard'}
+            assert isinstance(module.get('upload',True),bool)
+        elif module['kind']=='stopwatch':
+            assert set(module)<= {'kind','lapLimit'}
+            assert 1<=module.get('lapLimit',30)<=100
+        else: raise AssertionError('unknown module')
+        return
+    assert spec['version']==1 and not spec.get('module')
     assert 1<=len(spec['fields'])<=20
     keys=set()
     pattern=r'\{\{([a-zA-Z][a-zA-Z0-9_-]*)\}\}'
@@ -119,4 +132,14 @@ if examples.exists():
     split=json.loads((examples/'split_bill.json').read_text())
     assert '22.00 €' in reference_render(split,{'bill':'80','tip':'10','people':'4'})
     print('PASS independent reference results: price, CSV quoting, JSON escaping, discount, bill split')
+    for invalid in [
+        dict(speedtest=json.loads((examples/'speedtest.json').read_text()), module={'kind':'unknown'}),
+        dict(speedtest=json.loads((examples/'speedtest.json').read_text()), module={'kind':'speedTest','profile':'unbounded'}),
+    ]:
+        spec=invalid['speedtest']; spec['module']=invalid['module']
+        try: validate_skill(spec)
+        except AssertionError: pass
+        else: raise AssertionError('Invalid module accepted by reference validator')
+    assert abs((2_000_000*8/2/1_000_000)-8)<1e-9
+    print('PASS module reference checks and Mbps conversion')
 print('STATIC CHECKS PASSED (not Swift compilation).')

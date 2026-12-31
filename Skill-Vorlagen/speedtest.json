@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "id": "speedtest",
+  "title": "Internet-Speedtest",
+  "summary": "Download, Upload und HTTP-Latenz messen.",
+  "icon": "speedometer",
+  "fields": [],
+  "output": "",
+  "module": {
+    "kind": "speedTest",
+    "profile": "quick",
+    "upload": true
+  }
+}

@@ -65,3 +65,25 @@ In Version 1.1 stehen zusätzlich Rabattrechner, Rechnung teilen und Checkliste 
 ### Mehrfachimport (1.2)
 
 Einstellungen → Skills verwalten → Skill hinzufügen → GitHub-Ordner importieren. Links wie `https://github.com/OWNER/REPO/tree/main/Skill-Vorlagen` oder die öffentliche Repository-Wurzel sind möglich. Jeder direkte JSON-Eintrag wird unabhängig geprüft; nicht kompatible Dateien und doppelte IDs erscheinen mit Fehler. Maximal 30 JSON-Dateien pro Vorgang, maximal 64 KB pro Datei; keine rekursive Suche, keine privaten Links/Tokens. Branch-Namen mit Schrägstrichen werden beim Ordnerlink nicht unterstützt. Wähle die kompatiblen Skills aus, vorhandene werden erst nach ausdrücklicher Auswahl aktualisiert. Auch mehrere Dateien aus der Dateien-App sind auswählbar.
+
+## Format 2 – native Module
+
+Version 1 bleibt kompatibel. Ein Modulmanifest (Version 2) wählt einen in Kit kompilierten, geprüft freigegebenen Modultyp. Im Gegensatz zu Version 1 liefert dieser eine eigenständige native SwiftUI-Oberfläche mit mehreren Zuständen, interaktiven Controls und eigener Engine. Beispiel:
+
+```json
+{
+  "version": 2,
+  "id": "speedtest",
+  "title": "Internet-Speedtest",
+  "summary": "Download und HTTP-Latenz messen.",
+  "icon": "speedometer",
+  "fields": [],
+  "output": "",
+  "module": {"kind": "speedTest", "profile": "quick", "upload": true}
+}
+```
+
+- `kind: speedTest`: `profile` optional `quick`/ `standard`; `upload` optionaler boolescher Startwert. Der Nutzer kann beide Einstellungen verändern, Mobilfunk ist initial aus. Ausschließlich feste HTTPS-Endpunkte von Cloudflare, keine beliebigen URLs. Keine Netzwerkverbindung beim Installieren oder Öffnen, nur bei explizitem Teststart. IP-Adresse wird zwangsläufig dem Testserver bekannt.
+- `kind: stopwatch`: `lapLimit` optional, 1 bis 100 (Standard 30). Kein Netzwerk.
+- Felder müssen leer sein, output leer, keine Verarbeitungsschritte oder Dateiname. Unbekannte Modultypen / Profile werden abgewiesen. Die JSON-Dateien können wie bisher importiert und im Editor verändert werden.
+- Entwickler:innen: Neue Modultypen in `SkillModules.swift` (Kind, Konfiguration, Validator, Router), eigener SwiftUI-View und ggf. Service, Offenlegung erforderlicher Fähigkeiten in der Installationsvorschau sowie Beispielmanifest und Tests ergänzen. Ein Kit-Update ist für neuartige native Fähigkeiten erforderlich. Keine Laufzeit-Ausführung von heruntergeladenem Code. Apple App Review Guideline 2.5.2: https://developer.apple.com/app-store/review/guidelines/

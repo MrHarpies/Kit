@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "id": "stopwatch",
+  "title": "Stoppuhr",
+  "summary": "Zeit und Runden lokal messen.",
+  "icon": "stopwatch",
+  "fields": [],
+  "output": "",
+  "module": {
+    "kind": "stopwatch",
+    "lapLimit": 30
+  }
+}

@@ -47,3 +47,13 @@ Hinweis: Die Prüfungen der iOS-26-Design-APIs und Camera-Capability beruhen auf
 | Statistik | Zwei Werkzeuge öffnen, App neu starten, Statistik zurücksetzen | Dauerhafte lokale Zählung und definierter Reset |
 | Passwort | Generieren, wischen, anzeigen, verbergen, neu generieren, App verlassen | Kein Klartext bis zur Enthüllung; erneutes Verbergen |
 | Barrierefreiheit | VoiceOver, Dynamic Type, Reduce Motion | Anzeigetaste ohne Geste nutzbar; kein zwingender Animationseffekt |
+
+## 1.2 – neue Regressionstests (Gerät offen)
+
+- Installer: Einstieg aus Verwaltung, vier/fünf Quelloptionen, Vollbreite Fertig und Zurück, VoiceOver und große Textgrößen, Dark/Light Mode.
+- Ein Link: öffentliche Raw/Blob-Datei, falscher Host, Token im Query, ungültiges JSON, Abbruch.
+- Ordner: gemischte v1/v2 JSON-Dateien und unbekannte JSON-Dokumente, Duplikat-ID, abgewählte Updates, 30-Dateien-Grenze, Unterordner werden nicht durchlaufen. Auswahl aufheben und atomare Installation.
+- Lokale Dateien: 2+ JSON aus Dateien-App, beschädigte Datei einzeln ablehnen.
+- Modul: v1 installiert bleibt nach Update sichtbar; v2 Speedtest/Stoppuhr importieren; unbekannter Modultyp fehlschlägt. Modulvorschau nennt Netzwerkbedarf.
+- Speedtest: offline Fehlermeldung; WLAN Quick/Standard, mit und ohne Upload, Abbrechen, Wechsel des Werkzeugs während Test, Hintergrund, Mobilfunk aus/an, Ergebnis teilen. Vergleich grober Größenordnung mit unabhängiger Messung. Keine Requests beim bloßen Öffnen oder Installieren. Testdaten nie aus Benutzereingaben.
+- Stoppuhr: Start/Stopp, Runde, Reset, Limit, Hintergrund-/Vordergrundwechsel; kein Netzwerk.
