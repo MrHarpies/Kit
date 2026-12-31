@@ -15,6 +15,11 @@ struct SkillModule: Codable, Hashable {
     case counter
     case metronome
     case prompter
+    case cutout
+    case redact
+    case palette
+    case compare
+    case ruler
     var info:
       (title: String, icon: String, detail: String, setting: String?, initial: Int, maximum: Int)
     {
@@ -64,6 +69,27 @@ struct SkillModule: Codable, Hashable {
           "Teleprompter", "text.alignleft", "Text automatisch laufen lassen.", "Punkte pro Sekunde",
           30, 180
         )
+      case .cutout:
+        return (
+          "Hintergrund entfernen", "person.crop.rectangle",
+          "Ein Motiv als transparentes PNG freistellen.", nil, 0, 0
+        )
+      case .redact:
+        return (
+          "Schwärzen", "rectangle.fill", "Bereiche eines Bildes dauerhaft in einer Kopie abdecken.",
+          nil, 0, 0
+        )
+      case .palette:
+        return (
+          "Farbpalette", "swatchpalette", "Häufige Bildfarben als HEX-Werte kopieren.", "Farben", 6,
+          16
+        )
+      case .compare:
+        return (
+          "Bildvergleich", "rectangle.split.2x1",
+          "Zwei Bilder mit einem Schieberegler vergleichen.", nil, 0, 0
+        )
+      case .ruler: return ("Pixel-Lineal", "ruler", "Abstände in Originalpixeln messen.", nil, 0, 0)
       }
     }
     var title: String { info.title }
@@ -114,6 +140,11 @@ struct SkillModuleView: View {
     case .counter: CounterBoard(key: skill.id, step: module.value)
     case .metronome: BeatClock(bpm: module.value)
     case .prompter: PromptScreen(speed: module.value)
+    case .cutout: ImageWorkbench(module: module)
+    case .redact: ImageWorkbench(module: module)
+    case .palette: ImageWorkbench(module: module)
+    case .compare: ImageWorkbench(module: module)
+    case .ruler: ImageWorkbench(module: module)
     }
   }
 }
