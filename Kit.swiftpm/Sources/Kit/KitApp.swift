@@ -132,6 +132,7 @@ struct KitRoot: View {
     @AppStorage("kit.skills.v1") private var storedSkills = Data()
     @AppStorage("kit.hiddenTools.v1") private var hiddenTools = ""
     @AppStorage("kit.usage.v1") private var usageData = Data()
+    @AppStorage("kit.skillFolders.v1") private var folderData = Data()
     @State private var destination: Destination = .overview
     @State private var selectionID: String?
     @State private var presentedItem: LibraryItem?
@@ -146,6 +147,18 @@ struct KitRoot: View {
         SkillStorage.decode(storedSkills).map(LibraryItem.custom)
     }
     private var allTools: [LibraryItem] { nativeTools + customTools }
+    private var folders: [SkillFolder] { SkillFolders.decode(folderData) }
+    private var unassignedSkills: [LibraryItem] {
+        let assigned = Set(folders.flatMap(\.skillIDs))
+        return customTools.filter { !assigned.contains(String($0.id.dropFirst(6))) }
+    }
+    private func matches(_ item: LibraryItem) -> Bool {
+        let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return term.isEmpty || (item.name + " " + item.subtitle).localizedStandardContains(term)
+    }
+    private func tools(in folder: SkillFolder) -> [LibraryItem] {
+        customTools.filter { folder.skillIDs.contains(String($0.id.dropFirst(6))) && matches($0) }
+    }
     private func items(for ids: String) -> [LibraryItem] {
         ids.split(separator: ",").compactMap { id in allTools.first { $0.id == String(id) } }
     }
@@ -206,6 +219,7 @@ struct KitRoot: View {
         }
         .onChange(of: allTools.map(\.id)) { _, ids in
             if let selectionID, !ids.contains(selectionID) { self.selectionID = nil }
+            folderData = SkillFolders.cleaned(folderData, installed: Set(SkillStorage.decode(storedSkills).map(\.id)))
         }
     }
 
@@ -234,13 +248,42 @@ struct KitRoot: View {
                     .accessibilityAddTraits(destination == item && selectionID == nil ? .isSelected : [])
                 }
             }
-            if !customTools.isEmpty {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Werkzeuge suchen", text: $search)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityLabel("Werkzeuge suchen")
+                if !search.isEmpty {
+                    Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                        .buttonStyle(.plain).accessibilityLabel("Suche löschen")
+                }
+            }
+            .padding(9)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+            .listRowBackground(Color.clear)
+            if !folders.isEmpty || !customTools.isEmpty {
                 Section("Eigene Skills") {
-                    ForEach(customTools) { item in sidebarRow(item) }
+                    ForEach(folders) { folder in
+                        let items = tools(in: folder)
+                        if search.isEmpty || !items.isEmpty {
+                            if search.isEmpty {
+                                DisclosureGroup {
+                                    ForEach(items) { item in sidebarRow(item) }
+                                } label: { Label(folder.name, systemImage: "folder") }
+                            } else {
+                                Label(folder.name, systemImage: "folder").foregroundStyle(.secondary)
+                                ForEach(items) { item in sidebarRow(item) }
+                            }
+                        }
+                    }
+                    ForEach(unassignedSkills.filter(matches)) { item in sidebarRow(item) }
                 }
             }
             Section("Werkzeuge") {
-                ForEach(nativeTools) { item in sidebarRow(item) }
+                ForEach(nativeTools.filter(matches)) { item in sidebarRow(item) }
+            }
+            if !search.isEmpty && allTools.filter(matches).isEmpty {
+                Text("Keine passenden Werkzeuge").foregroundStyle(.secondary)
             }
         }
         .listStyle(.sidebar)
@@ -305,7 +348,7 @@ struct KitRoot: View {
     private func library(_ page: Destination) -> some View {
         KitLibraryView(
             page: page, allTools: allTools, favorites: favorites,
-            history: history, search: $search, onOpen: open,
+            history: history, folders: folders, search: $search, onOpen: open,
             onToggleFavorite: toggle, onSettings: { settings = true }
         )
     }
@@ -320,6 +363,8 @@ private struct KitLibraryView: View {
     let allTools: [LibraryItem]
     let favorites: [LibraryItem]
     let history: [LibraryItem]
+    let folders: [SkillFolder]
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Binding var search: String
     let onOpen: (LibraryItem) -> Void
     let onToggleFavorite: (LibraryItem) -> Void
@@ -353,14 +398,24 @@ private struct KitLibraryView: View {
             "Eigene Skills", "Datum & Zeit", "Dokumente & Dateien",
             "Bilder & Gestaltung", "Text & Berechnungen"
         ]
-        return categories.compactMap { category in
-            let items = tools.filter { $0.category == category }
+        let assigned = Set(folders.flatMap(\.skillIDs))
+        let folderGroups = folders.compactMap { folder -> LibraryToolGroup? in
+            let items = tools.filter { item in item.id.hasPrefix("skill:") && folder.skillIDs.contains(String(item.id.dropFirst(6))) }
+            return items.isEmpty ? nil : LibraryToolGroup(title: folder.name, tools: items, key: "folder:" + folder.id.uuidString)
+        }
+        return folderGroups + categories.compactMap { category in
+            let items = tools.filter { $0.category == category && !($0.id.hasPrefix("skill:") && assigned.contains(String($0.id.dropFirst(6)))) }
             guard !items.isEmpty else { return nil }
             return LibraryToolGroup(title: category, tools: items)
         }
     }
 
     var body: some View {
+        if sizeClass == .regular { libraryBody }
+        else { libraryBody.searchable(text: $search, prompt: "Werkzeuge suchen") }
+    }
+
+    private var libraryBody: some View {
         ScrollView {
             libraryContent
                 .frame(maxWidth: 760)
@@ -369,7 +424,6 @@ private struct KitLibraryView: View {
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(page == .overview ? "Kit" : page.rawValue)
-        .searchable(text: $search, prompt: "Werkzeuge suchen")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: onSettings) {
@@ -403,7 +457,8 @@ private struct KitLibraryView: View {
 private struct LibraryToolGroup: Identifiable {
     let title: String
     let tools: [LibraryItem]
-    var id: String { title }
+    var key: String? = nil
+    var id: String { key ?? title }
 }
 
 private struct LibraryEmptyState: View {

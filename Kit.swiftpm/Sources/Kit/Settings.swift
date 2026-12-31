@@ -46,6 +46,9 @@ struct KitSettingsView: View {
                     Label("Skills verwalten", systemImage: "puzzlepiece.extension")
                 }
                 NavigationLink {
+                    SkillFoldersView(stored: $storedSkills)
+                } label: { Label("Skill-Ordner", systemImage: "folder") }
+                NavigationLink {
                     NativeToolsSettings(hiddenTools: $hiddenTools)
                 } label: {
                     Label("Integrierte Werkzeuge", systemImage: "square.grid.2x2")

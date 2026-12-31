@@ -180,6 +180,7 @@ struct SkillInstallRequest: Identifiable {
 struct SkillsTool: View {
     @Binding var stored: Data
     @AppStorage("kit.hiddenTemplates.v1") private var hiddenTemplates = ""
+    @AppStorage("kit.skillFolders.v1") private var folderData = Data()
     @State private var wizard: SkillInstallRequest?
     @State private var error = ""
     @State private var templateFile: ExportItem?
@@ -191,6 +192,9 @@ struct SkillsTool: View {
     var body: some View {
         List {
             addSection
+            Section {
+                NavigationLink { SkillFoldersView(stored: $stored) } label: { Label("Ordner verwalten", systemImage: "folder") }
+            }
             installedSection
             templatesSection
             ExportPanel(item: templateFile)
@@ -225,6 +229,7 @@ struct SkillsTool: View {
                     Spacer()
                     Menu {
                         Button("Bearbeiten", systemImage: "square.and.pencil") { edit(skill) }
+                        FolderMoveMenu(skillID: skill.id, folderData: $folderData)
                         Button("Entfernen", systemImage: "trash", role: .destructive) { deletion = skill }
                     } label: {
                         Image(systemName: "ellipsis.circle")

@@ -97,3 +97,9 @@ Modul-Commit 9f50a24f466a379e33dbc45376a1b3d839645e45: statisches Review (529989
 
 - Visuelle Konfiguration der beiden Modultypen mit gemeinsamem Prüfen/Installieren-Ablauf; Zurück zur Quellenauswahl; Speedtest mit animiertem, klar als Messphase gekennzeichnetem Fortschrittsring und numerischem Ergebnis. Kein vorgetäuschter Live-Durchsatz.
 - Datenschutzbeschreibung und Dokumentation durchgehend auf expliziten GitHub-Import und Speedtest angepasst. Statische Prüfroutine erfolgreich. Vollständiger Build, UI, externer Dienst und echte Messwerte bleiben am iPad zu überprüfen.
+
+## 1.3 – Navigation, Ordner und Stoppuhr
+
+- Werkzeug-Suche sitzt auf regulären iPad-Layouts in der Sidebar und filtert native und eigene Skills, auch bei geöffnetem Werkzeug. Kompakte Geräte behalten die native Suche im Werkzeugbereich.
+- Eigene Skill-Ordner lokal gespeichert: erstellen, umbenennen, zuordnen, verschieben und löschen ohne Skill-Verlust. Ordner in Übersicht/Sidebar, Favoriten und Verlauf verwenden weiterhin dieselben Skill-IDs. Ein Skill maximal in einem Ordner, keine Verschachtelung.
+- Stoppuhr mit Zifferblatt, adaptiven Glass-Bedienelementen, Zwischen- und Gesamtzeit, schnellster/langsamster Runde und monotonic clock. Statische Prüfroutine bestanden; echte Bedienbarkeit, kleine Fenster, VoiceOver und Laufzeit am iPad offen.
