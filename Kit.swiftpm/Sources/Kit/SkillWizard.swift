@@ -4,7 +4,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 private enum InstallPhase: Equatable {
-    case source, link, editing, review, installing, success, failure
+    case source, link, editing, review, batchReview, installing, success, failure
     var showsResult: Bool { self == .installing || self == .success || self == .failure }
 }
 
@@ -18,6 +18,11 @@ struct SkillInstallWizard: View {
     @State private var phase: InstallPhase
     @State private var visual: Bool
     @State private var link = ""
+    @State private var folderMode = false
+    @State private var entries: [SkillImportEntry] = []
+    @State private var selectedEntries: Set<UUID> = []
+    @State private var batchMode = false
+    @State private var installedCount = 0
     @State private var loading = false
     @State private var filePicker = false
     @State private var sourceError = ""
@@ -46,16 +51,26 @@ struct SkillInstallWizard: View {
                     }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if phase == .editing || phase == .review { footer }
+                    if phase == .editing || phase == .review || phase == .batchReview { footer }
                 }
         }
         .interactiveDismissDisabled(phase == .installing)
         .onDisappear { importTask?.cancel() }
-        .fileImporter(isPresented: $filePicker, allowedContentTypes: [.json]) { result in
+        .fileImporter(isPresented: $filePicker, allowedContentTypes: [.json], allowsMultipleSelection: true) { result in
             do {
-                let data = try readLocal(try result.get(), max: 65536)
-                guard let text = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
-                openEditor(text: text, visual: false)
+                let urls = try result.get()
+                guard !urls.isEmpty, urls.count <= 30 else { throw KitError.message("Wähle 1 bis 30 JSON-Dateien.") }
+                if urls.count == 1, let url = urls.first {
+                    let data = try readLocal(url, max: 65536)
+                    guard let text = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
+                    openEditor(text: text, visual: false)
+                } else {
+                    let loaded = urls.map { url -> SkillImportEntry in
+                        do { return .checked(filename: url.lastPathComponent, data: try readLocal(url, max: 65536)) }
+                        catch { return SkillImportEntry(filename: url.lastPathComponent, problem: error.localizedDescription) }
+                    }
+                    showBatch(SkillImportEntry.withoutDuplicates(loaded))
+                }
             } catch { sourceError = error.localizedDescription }
         }
     }
@@ -74,6 +89,7 @@ struct SkillInstallWizard: View {
             if let candidate {
                 SkillInstallReview(skill: candidate, replacing: SkillStorage.decode(stored).contains { $0.id == candidate.id })
             }
+        case .batchReview: batchReview
         case .installing, .success, .failure:
             resultScreen
         }
@@ -91,10 +107,13 @@ struct SkillInstallWizard: View {
                 sourceOption("Eigenen Skill erstellen", detail: "Schritt für Schritt, ohne Code", icon: "square.and.pencil") {
                     openEditor(text: "", visual: true)
                 }
-                sourceOption("Von GitHub importieren", detail: "Öffentlicher Link zu einer JSON-Datei", icon: "link") {
-                    sourceError = ""; changePhase(.link)
+                sourceOption("Von GitHub importieren", detail: "Einzelne öffentliche JSON-Datei", icon: "link") {
+                    folderMode = false; sourceError = ""; changePhase(.link)
                 }
-                sourceOption("Aus Dateien importieren", detail: "Eine lokale JSON-Datei auswählen", icon: "folder") { filePicker = true }
+                sourceOption("GitHub-Ordner importieren", detail: "Mehrere Skills prüfen und installieren", icon: "folder.badge.plus") {
+                    folderMode = true; sourceError = ""; changePhase(.link)
+                }
+                sourceOption("Aus Dateien importieren", detail: "Eine oder mehrere lokale JSON-Dateien auswählen", icon: "folder") { filePicker = true }
                 sourceOption("JSON-Editor", detail: "Definition direkt bearbeiten", icon: "curlybraces") {
                     openEditor(text: SkillTemplates.note, visual: false)
                 }
@@ -128,8 +147,8 @@ struct SkillInstallWizard: View {
     private var linkPicker: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("GitHub-Link").font(.largeTitle.bold())
-                Text("Kopiere den öffentlichen Link zur JSON-Datei. Kit lädt sie erst nach deiner Bestätigung.")
+                Text(folderMode ? "GitHub-Ordner" : "GitHub-Link").font(.largeTitle.bold())
+                Text(folderMode ? "Kopiere den öffentlichen Link zu einem Repository oder Ordner. Kit prüft die JSON-Dateien direkt darin (maximal 30)." : "Kopiere den öffentlichen Link zur JSON-Datei. Kit lädt sie erst nach deiner Bestätigung.")
                     .foregroundStyle(.secondary)
                 TextField("https://github.com/…", text: $link, axis: .vertical)
                     .font(.body).lineLimit(3...5).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -137,7 +156,7 @@ struct SkillInstallWizard: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
                     .accessibilityLabel("Öffentlicher GitHub-Link")
                 ErrorRow(message: sourceError)
-                if loading { ProgressView("Datei laden …") }
+                if loading { ProgressView(folderMode ? "Ordner prüfen …" : "Datei laden …") }
                 Button {
                     loadLink()
                 } label: {
@@ -153,7 +172,7 @@ struct SkillInstallWizard: View {
     }
 
     private func openEditor(text: String, visual: Bool) {
-        json = text; self.visual = visual; sourceError = ""; changePhase(.editing)
+        json = text; self.visual = visual; sourceError = ""; batchMode = false; changePhase(.editing)
     }
 
     @MainActor private func loadLink() {
@@ -162,12 +181,68 @@ struct SkillInstallWizard: View {
         importTask = Task { @MainActor in
             defer { loading = false }
             do {
-                let text = try await GitHubImport.single(suppliedLink)
-                try Task.checkCancellation()
-                link = ""
-                openEditor(text: text, visual: false)
+                if folderMode {
+                    let result = try await GitHubImport.folder(suppliedLink)
+                    try Task.checkCancellation()
+                    link = ""; showBatch(result)
+                } else {
+                    let text = try await GitHubImport.single(suppliedLink)
+                    try Task.checkCancellation()
+                    link = ""; openEditor(text: text, visual: false)
+                }
             } catch is CancellationError {} catch {
                 if !Task.isCancelled { sourceError = error.localizedDescription }
+            }
+        }
+    }
+
+    private var chosenSkills: [SkillSpec] {
+        entries.filter { selectedEntries.contains($0.id) }.compactMap(\.skill)
+    }
+
+    private func showBatch(_ items: [SkillImportEntry]) {
+        entries = items
+        let existing = Set(SkillStorage.decode(stored).map(\.id))
+        selectedEntries = Set(items.filter { item in
+            guard let skill = item.skill else { return false }
+            return !existing.contains(skill.id)
+        }.map(\.id))
+        batchMode = true; installedCount = 0; changePhase(.batchReview)
+    }
+
+    private var batchReview: some View {
+        let existing = Set(SkillStorage.decode(stored).map(\.id))
+        return List {
+            Section {
+                Text("\(entries.filter { $0.skill != nil }.count) von \(entries.count) Dateien kompatibel")
+                    .font(.title2.bold())
+                Text("Wähle die Skills aus. Bereits installierte Skills sind zunächst abgewählt und werden nur bei Auswahl aktualisiert.")
+                    .foregroundStyle(.secondary)
+                Button("Alle kompatiblen auswählen") {
+                    selectedEntries = Set(entries.filter { $0.skill != nil }.map(\.id))
+                }
+                Button("Auswahl aufheben") { selectedEntries = [] }
+            }
+            Section("Geprüfte Dateien") {
+                ForEach(entries) { entry in
+                    if let skill = entry.skill {
+                        Toggle(isOn: Binding(get: { selectedEntries.contains(entry.id) }, set: { enabled in
+                            if enabled { selectedEntries.insert(entry.id) } else { selectedEntries.remove(entry.id) }
+                        })) {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Label(skill.title, systemImage: skill.symbol).font(.headline)
+                                Text(skill.summary).font(.subheadline).foregroundStyle(.secondary)
+                                Text(existing.contains(skill.id) ? "Aktualisierung · " + entry.filename : "Neu · " + entry.filename)
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(entry.filename, systemImage: "xmark.circle").foregroundStyle(.red)
+                            Text(entry.problem ?? "Unbekannter Fehler").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
         }
     }
@@ -205,19 +280,20 @@ struct SkillInstallWizard: View {
             ProgressView(value: phase == .editing ? 1.0 / 3.0 : 2.0 / 3.0)
                 .accessibilityLabel("Installationsfortschritt")
             HStack(spacing: 12) {
-                if phase == .review {
-                    Button("Zurück") { changePhase(.editing) }.buttonStyle(.glass)
+                if phase == .review || phase == .batchReview {
+                    Button("Zurück") { changePhase(phase == .batchReview ? .source : .editing) }.buttonStyle(.glass)
                 }
                 Button {
                     if phase == .editing { check() }
                     else { install() }
                 } label: {
-                    Label(phase == .editing ? "Prüfen" : "Installieren",
+                    Label(phase == .editing ? "Prüfen" : phase == .batchReview ? "\(chosenSkills.count) installieren" : "Installieren",
                           systemImage: phase == .editing ? "checkmark.shield" : "arrow.down.circle")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
                 }
                 .buttonStyle(.glassProminent)
+                .disabled(phase == .batchReview && chosenSkills.isEmpty)
             }
         }
         .padding(.horizontal, 22)
@@ -236,11 +312,11 @@ struct SkillInstallWizard: View {
                     Text("Skill wird installiert …").font(.title2.bold())
                 } else {
                     InstallResultSymbol(success: phase == .success)
-                    Text(phase == .success ? "Skill installiert" : "Nicht erfolgreich")
+                    Text(phase == .success ? (batchMode ? "\(installedCount) Skills installiert" : "Skill installiert") : "Nicht erfolgreich")
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
                     if phase == .success {
-                        Text("„\(candidate?.title ?? "Skill")“ ist jetzt in deiner Werkzeugkiste verfügbar.")
+                        Text(batchMode ? "Deine ausgewählten Skills sind jetzt verfügbar." : "„\(candidate?.title ?? "Skill")“ ist jetzt in deiner Werkzeugkiste verfügbar.")
                             .foregroundStyle(.white.opacity(0.65))
                             .multilineTextAlignment(.center)
                     } else {
@@ -263,7 +339,7 @@ struct SkillInstallWizard: View {
                     .buttonStyle(.glassProminent)
                 } else if phase == .failure {
                     Button {
-                        changePhase(failedDuringInstall ? .review : .editing)
+                        changePhase(failedDuringInstall ? (batchMode ? .batchReview : .review) : .editing)
                     } label: {
                         Text(failedDuringInstall ? "Zurück zur Vorschau" : "Zurück zur Bearbeitung")
                             .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
@@ -298,15 +374,20 @@ struct SkillInstallWizard: View {
     }
 
     @MainActor private func install() {
-        guard let candidate else { return }
+        guard batchMode ? !chosenSkills.isEmpty : candidate != nil else { return }
         failedDuringInstall = true
         changePhase(.installing)
         Task { @MainActor in
             // Yield once so the dark installation state can render before saving.
             await Task.yield()
             do {
-                let next = try SkillStorage.install(candidate, in: stored, editing: request.originalID)
-                stored = next
+                if batchMode {
+                    let chosen = chosenSkills
+                    stored = try SkillStorage.installBatch(chosen, in: stored)
+                    installedCount = chosen.count
+                } else if let candidate {
+                    stored = try SkillStorage.install(candidate, in: stored, editing: request.originalID)
+                } else { throw KitError.message("Keine geprüfte Definition.") }
                 changePhase(.success)
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             } catch {

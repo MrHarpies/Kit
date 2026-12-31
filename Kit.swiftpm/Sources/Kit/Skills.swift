@@ -144,6 +144,14 @@ enum SkillStorage {
         _ = try checked(encoded)
         return encoded
     }
+    static func installBatch(_ incoming: [SkillSpec], in data: Data) throws -> Data {
+        guard !incoming.isEmpty, incoming.count <= 30, Set(incoming.map(\.id)).count == incoming.count else {
+            throw KitError.message("Keine eindeutige Skill-Auswahl.")
+        }
+        var next = data
+        for skill in incoming { next = try install(skill, in: next, editing: nil) }
+        return next
+    }
     static func removing(_ id: String, from data: Data) throws -> Data {
         try JSONEncoder().encode(checked(data).filter { $0.id != id })
     }

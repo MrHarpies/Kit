@@ -57,3 +57,74 @@ enum GitHubImport {
         return data
     }
 }
+
+struct SkillImportEntry: Identifiable {
+    let id = UUID()
+    let filename: String
+    var skill: SkillSpec?
+    var problem: String?
+    
+    static func checked(filename: String, data: Data) -> Self {
+        do { return Self(filename: filename, skill: try SkillSpec.parse(data)) }
+        catch { return Self(filename: filename, problem: error.localizedDescription) }
+    }
+    
+    static func withoutDuplicates(_ entries: [Self]) -> [Self] {
+        let counts = Dictionary(grouping: entries.compactMap(\.skill), by: \.id)
+        return entries.map { entry in
+            guard let skill = entry.skill, (counts[skill.id]?.count ?? 0) > 1 else { return entry }
+            var invalid = entry
+            invalid.skill = nil; invalid.problem = "Doppelte Skill-ID: \(skill.id)"
+            return invalid
+        }
+    }
+}
+
+extension GitHubImport {
+    private struct DirectoryEntry: Decodable {
+        let name: String
+        let type: String
+        let size: Int
+        let download_url: String?
+    }
+    
+    // Direct files only. Bound the total transfer and number of public API requests.
+    static func folder(_ text: String) async throws -> [SkillImportEntry] {
+        let url = try publicURL(text)
+        let parts = url.pathComponents.filter { $0 != "/" }
+        guard url.host == "github.com", parts.count == 2 || (parts.count >= 4 && parts[2] == "tree"),
+              parts[0].range(of: #"^[A-Za-z0-9-]+$"#, options: .regularExpression) != nil,
+              parts[1].range(of: #"^[A-Za-z0-9_.-]+$"#, options: .regularExpression) != nil
+        else { throw KitError.message("Verwende einen öffentlichen GitHub-Ordnerlink (…/tree/main/Ordner) oder einen Repository-Link.") }
+        var api = URLComponents()
+        api.scheme = "https"; api.host = "api.github.com"
+        api.path = "/repos/\(parts[0])/\(parts[1])/contents/" + parts.dropFirst(4).joined(separator: "/")
+        if parts.count >= 4 { api.queryItems = [URLQueryItem(name: "ref", value: parts[3])] }
+        guard let address = api.url else { throw KitError.message("Ungültiger Ordnerlink.") }
+        let listing = try await download(address, limit: 1_048_576)
+        let items: [DirectoryEntry]
+        do { items = try JSONDecoder().decode([DirectoryEntry].self, from: listing) }
+        catch { throw KitError.message("Dieser Link führt nicht zu einem GitHub-Ordner.") }
+        guard items.count < 1000 else { throw KitError.message("Ordner zu groß; wähle einen kleineren Skill-Ordner.") }
+        let candidates = items.filter { $0.type == "file" && $0.name.lowercased().hasSuffix(".json") }.sorted { $0.name < $1.name }
+        guard !candidates.isEmpty else { throw KitError.message("Keine JSON-Dateien direkt in diesem Ordner gefunden.") }
+        guard candidates.count <= 30 else { throw KitError.message("Maximal 30 JSON-Dateien pro Import; wähle einen kleineren Ordner.") }
+        var result: [SkillImportEntry] = []
+        for file in candidates {
+            try Task.checkCancellation()
+            do {
+                guard file.size >= 0, file.size <= 65536, let raw = file.download_url else {
+                    throw KitError.message("Datei ist zu groß oder nicht verfügbar.")
+                }
+                let address = try publicURL(raw)
+                guard address.host == "raw.githubusercontent.com" else { throw KitError.message("Ungültige Download-Adresse.") }
+                let data = try await download(address, limit: 65536)
+                result.append(.checked(filename: file.name, data: data))
+            } catch is CancellationError { throw CancellationError() } catch {
+                try Task.checkCancellation()
+                result.append(SkillImportEntry(filename: file.name, problem: error.localizedDescription))
+            }
+        }
+        return SkillImportEntry.withoutDuplicates(result)
+    }
+}

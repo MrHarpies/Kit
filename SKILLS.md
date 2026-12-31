@@ -61,3 +61,7 @@ Die Skill-Engine hat keinen Zugriff auf Kamera, Kontakte, Dateisystem, Web, Zwis
 Ein JSON-Skill enthält beliebig kombinierbare **vorhandene** Fähigkeiten, aber nicht beliebige neue iOS-APIs. Für eine neue Fähigkeit kann eine weitere geprüfte Operation in SkillSpec.render ergänzt und dokumentiert werden.
 
 In Version 1.1 stehen zusätzlich Rabattrechner, Rechnung teilen und Checkliste direkt in der App zur Installation bereit. Alle drei sind bearbeitbare JSON-Beispiele im Ordner Skill-Vorlagen. Bei Rechnung teilen positive Personenzahl verwenden; Cent-Rundung pro Person kann einen kleinen Rundungsrest ergeben.
+
+### Mehrfachimport (1.2)
+
+Einstellungen → Skills verwalten → Skill hinzufügen → GitHub-Ordner importieren. Links wie `https://github.com/OWNER/REPO/tree/main/Skill-Vorlagen` oder die öffentliche Repository-Wurzel sind möglich. Jeder direkte JSON-Eintrag wird unabhängig geprüft; nicht kompatible Dateien und doppelte IDs erscheinen mit Fehler. Maximal 30 JSON-Dateien pro Vorgang, maximal 64 KB pro Datei; keine rekursive Suche, keine privaten Links/Tokens. Branch-Namen mit Schrägstrichen werden beim Ordnerlink nicht unterstützt. Wähle die kompatiblen Skills aus, vorhandene werden erst nach ausdrücklicher Auswahl aktualisiert. Auch mehrere Dateien aus der Dateien-App sind auswählbar.

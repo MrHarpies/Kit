@@ -74,3 +74,10 @@ Vorlagen-Commit 20a0f7013173c2491dec1191cec81d3419c79144: statisches GitHub-Revi
 - Screenshot-Review: die Breite der Fertig-/Fehler-Taste wird nun im Button-Label statt außerhalb des Glass-Stils gesetzt. Große Trefferflächen, dynamische Schrift und geführte Quellenauswahl; Link- und Dateiauswahl im Installationsfenster.
 - Private oder mit Zugangsdaten/Queryparametern versehene Links werden abgewiesen; keine Zugangsdaten gespeichert oder weitergegeben. Import nur nach explizitem Weiter.
 - Statisches Review erfolgreich; Geräteprüfung insbesondere Button-Breite, kleine Fenster, VoiceOver und Abbruch der Netzwerkabfrage offen.
+
+Einstieg-Commit a882b62d0dfb3b3c93e58c8038b36de38179fdce: statisches Review (52998098819), iOS-26-Quelltypprüfung (52998099014) erfolgreich.
+
+## 1.2 – Mehrfachimport
+
+- Öffentliche GitHub-Ordnerlinks und Repository-Wurzeln über GitHub Contents API, maximal 30 direkte JSON-Dateien, je maximal 64 KB; Unterordner werden nicht durchlaufen. Lokale Mehrfachauswahl ebenfalls möglich. Alle Dateien werden vor Speicherung geprüft, doppelte IDs im Batch ausgeschlossen und einzelne Fehler angezeigt.
+- Vorhandene Installationen sind zunächst abgewählt; explizite Auswahl erlaubt Updates. Batch wird erst nach komplett erfolgreicher Verarbeitung geschrieben. Netzwerk und Dateigrößen begrenzt, Weiterleitungen abgelehnt. Statische Prüfung erfolgreich; tatsächlicher GitHub-API-Import, Dateiauswahl und UI-Gerätetest offen.
