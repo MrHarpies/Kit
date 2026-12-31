@@ -154,16 +154,14 @@ struct SkillInstallRequest: Identifiable {
     var json = ""
     var visual = false
     var originalID: String? = nil
+    var chooseSource = false
 }
 
 struct SkillsTool: View {
     @Binding var stored: Data
     @AppStorage("kit.hiddenTemplates.v1") private var hiddenTemplates = ""
-    @State private var url = ""
     @State private var wizard: SkillInstallRequest?
-    @State private var importer = false
     @State private var error = ""
-    @State private var loading = false
     @State private var templateFile: ExportItem?
     @State private var deletion: SkillSpec?
     private var skills: [SkillSpec] { SkillStorage.decode(stored) }
@@ -172,8 +170,8 @@ struct SkillsTool: View {
 
     var body: some View {
         List {
-            installedSection
             addSection
+            installedSection
             templatesSection
             ExportPanel(item: templateFile)
         }
@@ -181,14 +179,6 @@ struct SkillsTool: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $wizard) { request in
             SkillInstallWizard(stored: $stored, request: request)
-        }
-        .fileImporter(isPresented: $importer, allowedContentTypes: [.json]) { result in
-            do {
-                let data = try readLocal(try result.get(), max: 65536)
-                guard let json = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
-                wizard = SkillInstallRequest(json: json)
-                error = ""
-            } catch { self.error = error.localizedDescription }
         }
         .alert("Skill entfernen?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), presenting: deletion) { skill in
             Button("Entfernen", role: .destructive) { remove(skill) }
@@ -233,19 +223,24 @@ struct SkillsTool: View {
 
     private var addSection: some View {
         Section {
-            TextField("GitHub-Link zur JSON-Datei", text: $url)
-                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-            Button("Link öffnen", systemImage: "arrow.down.circle") { Task { await fetch() } }
-                .disabled(url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || loading)
-            if loading { ProgressView("Skill laden …") }
-            Button("JSON-Datei importieren", systemImage: "folder") { importer = true }
-            Button("Skill ohne Code erstellen", systemImage: "square.and.pencil") { wizard = SkillInstallRequest(visual: true) }
-            Button("JSON-Editor", systemImage: "curlybraces") { wizard = SkillInstallRequest(json: SkillTemplates.note) }
+            Button {
+                wizard = SkillInstallRequest(chooseSource: true)
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "plus.circle.fill").font(.title)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Skill hinzufügen").font(.headline)
+                        Text("Erstellen oder importieren").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                }
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.accentColor)
             ErrorRow(message: error)
-        } header: {
-            Text("Skill hinzufügen")
-        } footer: {
-            Text("Nur beim Link-Import wird GitHub kontaktiert. Installierte Skills arbeiten vollständig offline.")
         }
     }
 
@@ -298,43 +293,7 @@ struct SkillsTool: View {
         deletion = nil
     }
 
-    @MainActor private func fetch() async {
-        loading = true; error = ""
-        defer { loading = false }
-        do {
-            guard let url = URL(string: url.trimmingCharacters(in: .whitespacesAndNewlines)),
-                  url.scheme == "https", url.user == nil, url.password == nil, url.port == nil
-            else { throw KitError.message("Nur HTTPS-GitHub-Links sind erlaubt.") }
-            let raw: URL
-            if url.host == "raw.githubusercontent.com" { raw = url }
-            else if url.host == "github.com" {
-                let parts = url.pathComponents.filter { $0 != "/" }
-                guard parts.count >= 5, parts[2] == "blob" else { throw KitError.message("Kopiere den Link zu einer einzelnen GitHub-Datei.") }
-                var components = URLComponents()
-                components.scheme = "https"; components.host = "raw.githubusercontent.com"
-                components.path = "/" + ([parts[0],parts[1]] + Array(parts.dropFirst(3))).joined(separator: "/")
-                guard let converted = components.url else { throw KitError.message("Ungültiger GitHub-Link.") }
-                raw = converted
-            } else { throw KitError.message("Nur öffentliche GitHub-Dateien werden unterstützt.") }
-            guard raw.pathExtension.lowercased() == "json" else { throw KitError.message("Der Link muss zu einer JSON-Datei führen.") }
-            let config = URLSessionConfiguration.ephemeral
-            config.httpShouldSetCookies = false; config.urlCache = nil; config.timeoutIntervalForRequest = 20
-            let session = URLSession(configuration: config, delegate: NoSkillRedirect(), delegateQueue: nil)
-            defer { session.finishTasksAndInvalidate() }
-            let (bytes,response) = try await session.bytes(from: raw)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-                  response.url?.host == "raw.githubusercontent.com" else {
-                throw KitError.message("GitHub-Datei nicht verfügbar. Verwende einen öffentlichen Raw-Link.")
-            }
-            var data = Data()
-            for try await byte in bytes {
-                guard data.count < 65536 else { throw KitError.message("Skill-Datei zu groß.") }
-                data.append(byte)
-            }
-            guard let json = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
-            wizard = SkillInstallRequest(json: json)
-        } catch { self.error = error.localizedDescription }
-    }
+
 }
 
 final class NoSkillRedirect: NSObject, URLSessionTaskDelegate {

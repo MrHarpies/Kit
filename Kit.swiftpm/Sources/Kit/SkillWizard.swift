@@ -1,9 +1,10 @@
 import SwiftUI
 import Foundation
 import UIKit
+import UniformTypeIdentifiers
 
 private enum InstallPhase: Equatable {
-    case editing, review, installing, success, failure
+    case source, link, editing, review, installing, success, failure
     var showsResult: Bool { self == .installing || self == .success || self == .failure }
 }
 
@@ -14,7 +15,13 @@ struct SkillInstallWizard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var json: String
     @State private var draft = VisualSkillDraft()
-    @State private var phase: InstallPhase = .editing
+    @State private var phase: InstallPhase
+    @State private var visual: Bool
+    @State private var link = ""
+    @State private var loading = false
+    @State private var filePicker = false
+    @State private var sourceError = ""
+    @State private var importTask: Task<Void, Never>?
     @State private var candidate: SkillSpec?
     @State private var failure = ""
     @State private var failedDuringInstall = false
@@ -23,12 +30,14 @@ struct SkillInstallWizard: View {
         _stored = stored
         self.request = request
         _json = State(initialValue: request.json)
+        _phase = State(initialValue: request.chooseSource ? .source : .editing)
+        _visual = State(initialValue: request.visual)
     }
 
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(request.originalID == nil ? "Skill erstellen" : "Skill bearbeiten")
+                .navigationTitle(phase == .source || phase == .link ? "Skill hinzufügen" : request.originalID == nil ? "Skill erstellen" : "Skill bearbeiten")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(phase.showsResult ? .hidden : .visible, for: .navigationBar)
                 .toolbar {
@@ -37,16 +46,26 @@ struct SkillInstallWizard: View {
                     }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if !phase.showsResult { footer }
+                    if phase == .editing || phase == .review { footer }
                 }
         }
         .interactiveDismissDisabled(phase == .installing)
+        .onDisappear { importTask?.cancel() }
+        .fileImporter(isPresented: $filePicker, allowedContentTypes: [.json]) { result in
+            do {
+                let data = try readLocal(try result.get(), max: 65536)
+                guard let text = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
+                openEditor(text: text, visual: false)
+            } catch { sourceError = error.localizedDescription }
+        }
     }
 
     @ViewBuilder private var content: some View {
         switch phase {
+        case .source: sourcePicker
+        case .link: linkPicker
         case .editing:
-            if request.visual {
+            if visual {
                 VisualSkillEditor(draft: $draft)
             } else {
                 jsonEditor
@@ -57,6 +76,99 @@ struct SkillInstallWizard: View {
             }
         case .installing, .success, .failure:
             resultScreen
+        }
+    }
+
+    private var sourcePicker: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 15) {
+                Image(systemName: "puzzlepiece.extension.fill")
+                    .font(.system(size: 48)).foregroundStyle(.tint)
+                    .padding(.bottom, 6).accessibilityHidden(true)
+                Text("Wie möchtest du starten?").font(.largeTitle.bold())
+                Text("Wähle die Quelle für deinen neuen Skill.").foregroundStyle(.secondary)
+                    .padding(.bottom, 10)
+                sourceOption("Eigenen Skill erstellen", detail: "Schritt für Schritt, ohne Code", icon: "square.and.pencil") {
+                    openEditor(text: "", visual: true)
+                }
+                sourceOption("Von GitHub importieren", detail: "Öffentlicher Link zu einer JSON-Datei", icon: "link") {
+                    sourceError = ""; changePhase(.link)
+                }
+                sourceOption("Aus Dateien importieren", detail: "Eine lokale JSON-Datei auswählen", icon: "folder") { filePicker = true }
+                sourceOption("JSON-Editor", detail: "Definition direkt bearbeiten", icon: "curlybraces") {
+                    openEditor(text: SkillTemplates.note, visual: false)
+                }
+                ErrorRow(message: sourceError)
+            }
+            .padding(24).frame(maxWidth: 560).frame(maxWidth: .infinity)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    private func sourceOption(_ title: String, detail: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 15) {
+                Image(systemName: icon).font(.title2.weight(.medium))
+                    .foregroundStyle(.tint).frame(width: 46, height: 46)
+                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 13))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.headline).foregroundStyle(.primary)
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary)
+            }
+            .padding(15).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var linkPicker: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("GitHub-Link").font(.largeTitle.bold())
+                Text("Kopiere den öffentlichen Link zur JSON-Datei. Kit lädt sie erst nach deiner Bestätigung.")
+                    .foregroundStyle(.secondary)
+                TextField("https://github.com/…", text: $link, axis: .vertical)
+                    .font(.body).lineLimit(3...5).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .keyboardType(.URL).padding(16)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                    .accessibilityLabel("Öffentlicher GitHub-Link")
+                ErrorRow(message: sourceError)
+                if loading { ProgressView("Datei laden …") }
+                Button {
+                    loadLink()
+                } label: {
+                    Label("Weiter", systemImage: "arrow.right")
+                        .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                }.buttonStyle(.glassProminent).disabled(loading || link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button("Zurück") { importTask?.cancel(); loading = false; sourceError = ""; changePhase(.source) }
+                    .buttonStyle(.glass)
+            }
+            .padding(24).frame(maxWidth: 560).frame(maxWidth: .infinity)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    private func openEditor(text: String, visual: Bool) {
+        json = text; self.visual = visual; sourceError = ""; changePhase(.editing)
+    }
+
+    @MainActor private func loadLink() {
+        loading = true; sourceError = ""
+        let suppliedLink = link
+        importTask = Task { @MainActor in
+            defer { loading = false }
+            do {
+                let text = try await GitHubImport.single(suppliedLink)
+                try Task.checkCancellation()
+                link = ""
+                openEditor(text: text, visual: false)
+            } catch is CancellationError {} catch {
+                if !Task.isCancelled { sourceError = error.localizedDescription }
+            }
         }
     }
 
@@ -145,12 +257,16 @@ struct SkillInstallWizard: View {
                     .tint(phase == .success ? .green : phase == .failure ? .red : .white)
                     .accessibilityLabel("Installationsfortschritt")
                 if phase == .success {
-                    Button("Fertig") { dismiss() }
-                        .buttonStyle(.glassProminent)
-                        .frame(maxWidth: .infinity)
+                    Button { dismiss() } label: {
+                        Text("Fertig").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+                    }
+                    .buttonStyle(.glassProminent)
                 } else if phase == .failure {
-                    Button(failedDuringInstall ? "Zurück zur Vorschau" : "Zurück zur Bearbeitung") {
+                    Button {
                         changePhase(failedDuringInstall ? .review : .editing)
+                    } label: {
+                        Text(failedDuringInstall ? "Zurück zur Vorschau" : "Zurück zur Bearbeitung")
+                            .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                     }
                     .buttonStyle(.glassProminent)
                     Button("Abbrechen") { dismiss() }.buttonStyle(.glass)
@@ -169,7 +285,7 @@ struct SkillInstallWizard: View {
 
     private func check() {
         do {
-            let skill = try (request.visual ? draft.spec() : SkillSpec.parse(Data(json.utf8)))
+            let skill = try (visual ? draft.spec() : SkillSpec.parse(Data(json.utf8)))
             if let originalID = request.originalID, originalID != skill.id {
                 throw KitError.message("Beim Bearbeiten muss die Skill-ID unverändert bleiben.")
             }

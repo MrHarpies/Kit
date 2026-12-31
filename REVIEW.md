@@ -68,3 +68,9 @@ Passwort-Commit f9075f05eeb7f0ee4c1e57d740ff034a73952be7: statisches GitHub-Revi
 Nachreview: Bei Änderung eines gerade geöffneten JSON-Skills wird dessen Formular anhand der vollständigen Definition neu aufgebaut, um alte Eingaben und Exporte nicht weiterzuverwenden. Neue Vorlagensymbole in die bestehende Symbol-Allowlist übernommen.
 
 Vorlagen-Commit 20a0f7013173c2491dec1191cec81d3419c79144: statisches GitHub-Review (52996233686) und iOS-SDK-Quelltypprüfung (52996233757) erfolgreich.
+
+## 1.2 – Einstieg in die Skill-Installation
+
+- Screenshot-Review: die Breite der Fertig-/Fehler-Taste wird nun im Button-Label statt außerhalb des Glass-Stils gesetzt. Große Trefferflächen, dynamische Schrift und geführte Quellenauswahl; Link- und Dateiauswahl im Installationsfenster.
+- Private oder mit Zugangsdaten/Queryparametern versehene Links werden abgewiesen; keine Zugangsdaten gespeichert oder weitergegeben. Import nur nach explizitem Weiter.
+- Statisches Review erfolgreich; Geräteprüfung insbesondere Button-Breite, kleine Fenster, VoiceOver und Abbruch der Netzwerkabfrage offen.
