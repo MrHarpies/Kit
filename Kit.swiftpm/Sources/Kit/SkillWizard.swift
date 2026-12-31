@@ -39,6 +39,11 @@ struct SkillInstallWizard: View {
         _json = State(initialValue: request.json)
         _phase = State(initialValue: request.catalogBatch != nil ? .batchReview : request.chooseSource ? .source : .editing)
         _visual = State(initialValue: request.visual)
+        if let editor = request.editor, editor != .local {
+            _moduleEditing = State(initialValue: editor == .module)
+            _folderMode = State(initialValue: editor == .githubFolder)
+            _phase = State(initialValue: editor == .module ? .editing : .link)
+        }
     }
 
     var body: some View {
@@ -67,6 +72,9 @@ struct SkillInstallWizard: View {
                 }
                 showBatch(SkillImportEntry.withoutDuplicates(items))
             }
+        }
+        .task {
+            if request.editor == .local { filePicker = true }
         }
         .onDisappear { importTask?.cancel() }
         .fileImporter(isPresented: $filePicker, allowedContentTypes: [.json], allowsMultipleSelection: true) { result in
