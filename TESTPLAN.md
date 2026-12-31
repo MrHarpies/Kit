@@ -67,3 +67,13 @@ Hinweis: Die Prüfungen der iOS-26-Design-APIs und Camera-Capability beruhen auf
 - App-Wiki: offline navigieren, Suche, JSON-Beispiel kopieren, zurück.
 - Katalog: alle zehn Kategorien sichtbar, Suchergebnis, einzelner Import, Auswahl zehn Skills, Updates abgewählt, 100 Skills installiert ohne alte Daten zu überschreiben.
 - Laufzeitprüfung der eigentlichen Swift-Engine auf macOS: `python3 scripts/test_skill_engine.py`. Prüft alle 100 Anfangswerte, Manifestparität, Batch-Speicherung, Ordnerwechsel/Bereinigung und Null-Divisor. Kein Ersatz für den iPad-UI-Test.
+
+## 1.4 – native Bedienung (Gerätetest offen)
+
+- iPad Vollbild, Hoch-/Querformat und schmales Fenster: native Suche erreicht die Systemposition, kein doppeltes Suchfeld, Abbrechen leert die Suche, Auswahl bleibt konsistent.
+- Mehrere Skills installieren: Ordner direkt in der Sidebar anlegen, Skill auf Skill und in Ordner ziehen, Ordner verschachteln, auf Abschnittstitel ziehen, native Verschiebegriffe und Kontextmenü-Reihenfolge testen. Selbst-/Zyklusablage muss scheitern, danach keine Daten verloren.
+- Ordner öffnen/schließen, App neu starten, temporär mit Suchfilter öffnen, Suche verlassen; vorheriger Aufklappzustand bleibt.
+- Ordner löschen und prüfen, dass alle Skills und Unterordner erhalten sind. In Einstellungen gleichnamige Ordner in unterschiedlichen Pfaden unterscheiden.
+- Kompakt: Werkzeug öffnen, native Zurück-Navigation, Tab wechseln, Fenstergröße wechseln, geöffnetes Werkzeug ausblenden/löschen.
+- Installer einzeln/mehrfach: Progress nur während der Vorbereitung/Installation; Abschluss mit Haken oder Fehler und vollbreitem Fertig-Button ohne grünen Abschlussbalken.
+- Wiki: Light/Dark, Kontrast, große Schrift, VoiceOver, kleine Fenster, Kapitel öffnen, Suche, JSON kopieren, offline. Illustrationen dürfen keine Informationen exklusiv vermitteln.

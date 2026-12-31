@@ -126,7 +126,6 @@ enum LibraryItem: Identifiable, Equatable {
 
 struct KitRoot: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("kit.favorites") private var favoriteIDs = "calendar,qr,pdf,color"
     @AppStorage("kit.history") private var historyIDs = ""
     @AppStorage("kit.skills.v1") private var storedSkills = Data()
@@ -138,7 +137,6 @@ struct KitRoot: View {
     @State private var sidebarEditMode: EditMode = .inactive
     @State private var destination: Destination = .overview
     @State private var selectionID: String?
-    @State private var presentedItem: LibraryItem?
     @State private var search = ""
     @State private var settings = false
 
@@ -151,16 +149,9 @@ struct KitRoot: View {
     }
     private var allTools: [LibraryItem] { nativeTools + customTools }
     private var folders: [SkillFolder] { SkillFolders.decode(folderData) }
-    private var unassignedSkills: [LibraryItem] {
-        let assigned = Set(folders.flatMap(\.skillIDs))
-        return customTools.filter { !assigned.contains(String($0.id.dropFirst(6))) }
-    }
     private func matches(_ item: LibraryItem) -> Bool {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return term.isEmpty || (item.name + " " + item.subtitle).localizedStandardContains(term)
-    }
-    private func tools(in folder: SkillFolder) -> [LibraryItem] {
-        customTools.filter { folder.skillIDs.contains(String($0.id.dropFirst(6))) && matches($0) }
     }
     private func items(for ids: String) -> [LibraryItem] {
         ids.split(separator: ",").compactMap { id in allTools.first { $0.id == String(id) } }
@@ -182,29 +173,14 @@ struct KitRoot: View {
     }
 
     private func open(_ item: LibraryItem) {
-        if sizeClass == .regular {
-            if selectionID != item.id { visit(item) }
-            selectionID = item.id
-        } else {
-            visit(item)
-            presentedItem = item
-        }
+        if selectionID != item.id { visit(item) }
+        selectionID = item.id
     }
 
     var body: some View {
         Group {
             if sizeClass == .regular { splitView }
             else { compactView }
-        }
-        .sheet(item: $presentedItem) { item in
-            NavigationStack {
-                detail(item, showSettings: false)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Fertig") { presentedItem = nil }
-                        }
-                    }
-            }
         }
         .sheet(isPresented: $settings) {
             NavigationStack {
@@ -261,7 +237,7 @@ struct KitRoot: View {
             Section("Werkzeuge") {
                 ForEach(nativeTools.filter(matches)) { item in sidebarRow(item) }
             }
-            if !search.isEmpty && allTools.filter(matches).isEmpty {
+            if !search.isEmpty && allTools.filter(matches).isEmpty && !folders.contains(where: { $0.name.localizedStandardContains(search) }) {
                 Text("Keine passenden Werkzeuge").foregroundStyle(.secondary)
             }
         }
@@ -287,10 +263,14 @@ struct KitRoot: View {
 
     private var compactView: some View {
         TabView(selection: $destination) {
-            ForEach(Destination.allCases) { item in
-                NavigationStack { library(item) }
-                    .tabItem { Label(item.rawValue, systemImage: item.icon) }
-                    .tag(item)
+            ForEach(Destination.allCases) { page in
+                CompactToolTab(page: page, allTools: allTools, favorites: favorites, history: history,
+                               folders: folders, search: $search, onOpen: visit, onToggleFavorite: toggle,
+                               onSettings: { settings = true }) { item in
+                    detail(item, showSettings: true)
+                }
+                .tabItem { Label(page.rawValue, systemImage: page.icon) }
+                .tag(page)
             }
         }
     }
@@ -337,6 +317,35 @@ struct KitRoot: View {
             history: history, folders: folders, search: $search, onOpen: open,
             onToggleFavorite: toggle, onSettings: { settings = true }
         )
+    }
+}
+
+private struct CompactToolTab<Detail: View>: View {
+    let page: Destination
+    let allTools: [LibraryItem]
+    let favorites: [LibraryItem]
+    let history: [LibraryItem]
+    let folders: [SkillFolder]
+    @Binding var search: String
+    let onOpen: (LibraryItem) -> Void
+    let onToggleFavorite: (LibraryItem) -> Void
+    let onSettings: () -> Void
+    @ViewBuilder let detail: (LibraryItem) -> Detail
+    @State private var selection: String?
+
+    var body: some View {
+        NavigationStack {
+            KitLibraryView(page: page, allTools: allTools, favorites: favorites, history: history, folders: folders,
+                           search: $search, onOpen: { item in onOpen(item); selection = item.id },
+                           onToggleFavorite: onToggleFavorite, onSettings: onSettings)
+                .navigationDestination(item: $selection) { id in
+                    if let item = allTools.first(where: { $0.id == id }) { detail(item) }
+                    else { ContentUnavailableView("Werkzeug nicht verfügbar", systemImage: "square.dashed") }
+                }
+        }
+        .onChange(of: allTools.map(\.id)) { _, ids in
+            if let selection, !ids.contains(selection) { self.selection = nil }
+        }
     }
 }
 
@@ -387,13 +396,7 @@ private struct KitLibraryView: View {
         let assigned = Set(folders.flatMap(\.skillIDs))
         let folderGroups = folders.compactMap { folder -> LibraryToolGroup? in
             let items = tools.filter { item in item.id.hasPrefix("skill:") && folder.skillIDs.contains(String(item.id.dropFirst(6))) }
-            var names = [folder.name]
-            var parent = folder.parentID
-            var seen: Set<UUID> = [folder.id]
-            while let id = parent, seen.insert(id).inserted, let ancestor = folders.first(where: { $0.id == id }) {
-                names.insert(ancestor.name, at: 0); parent = ancestor.parentID
-            }
-            return items.isEmpty ? nil : LibraryToolGroup(title: names.joined(separator: " / "), tools: items, key: "folder:" + folder.id.uuidString)
+            return items.isEmpty ? nil : LibraryToolGroup(title: SkillFolders.path(for: folder.id, in: folders), tools: items, key: "folder:" + folder.id.uuidString)
         }
         return folderGroups + categories.compactMap { category in
             let items = tools.filter { $0.category == category && !($0.id.hasPrefix("skill:") && assigned.contains(String($0.id.dropFirst(6)))) }

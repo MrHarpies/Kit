@@ -71,7 +71,7 @@ struct KitSettingsView: View {
                 Button("Favoriten zurücksetzen") { favoriteIDs = "calendar,qr,pdf,color" }
             }
             Section("Über Kit") {
-                LabeledContent("Version", value: "1.3")
+                LabeledContent("Version", value: "1.4")
             }
         }
         .navigationTitle("Einstellungen")

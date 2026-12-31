@@ -51,6 +51,8 @@ let (rootData, rootID) = SkillFolders.creating(name: "Root", parent: nil, in: Da
 let (nestedData, nestedID) = SkillFolders.creating(name: "Nested", parent: rootID, in: rootData)!
 try require(SkillFolders.movingFolder(rootID, into: nestedID, in: nestedData) == nil, "Folder cycle rejected")
 let assigned = SkillFolders.move("first", to: rootID, in: SkillFolders.move("second", to: nestedID, in: nestedData))
+try require(SkillFolders.path(for: nestedID, in: SkillFolders.decode(assigned)) == "Root / Nested", "Folder path")
+try require(SkillFolders.move("first", to: UUID(), in: assigned) == assigned, "Invalid destination preserves assignment")
 let removed = SkillFolders.removingFolder(rootID, in: assigned)
 try require(SkillFolders.decode(removed).first?.parentID == nil && SkillFolders.decode(removed).first?.skillIDs == ["second"], "Delete parent preserves nested folder")
 let (groupedData, groupID) = SkillFolders.grouping("first", with: "second", in: assigned)!

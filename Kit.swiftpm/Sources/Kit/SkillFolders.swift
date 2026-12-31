@@ -18,6 +18,7 @@ enum SkillFolders {
     }
     static func move(_ skillID: String, to folderID: UUID?, in data: Data) -> Data {
         var folders = decode(data)
+        guard folderID == nil || folders.contains(where: { $0.id == folderID }) else { return data }
         for i in folders.indices {
             folders[i].skillIDs.removeAll { $0 == skillID }
             if folders[i].id == folderID { folders[i].skillIDs.append(skillID) }
@@ -28,6 +29,17 @@ enum SkillFolders {
     }
     static func parent(of folderID: UUID, in folders: [SkillFolder]) -> UUID? {
         folders.first { $0.id == folderID }?.parentID
+    }
+
+    static func path(for folderID: UUID, in folders: [SkillFolder]) -> String {
+        var names: [String] = []
+        var visited = Set<UUID>()
+        var current: UUID? = folderID
+        while let id = current, visited.insert(id).inserted, let folder = folders.first(where: { $0.id == id }) {
+            names.insert(folder.name, at: 0)
+            current = folder.parentID
+        }
+        return names.joined(separator: " / ")
     }
 
     static func depth(_ folderID: UUID?, in folders: [SkillFolder]) -> Int {
@@ -158,7 +170,7 @@ struct FolderMoveMenu: View {
                 Button {
                     folderData = SkillFolders.move(skillID, to: folder.id, in: folderData)
                 } label: {
-                    Label(folder.name, systemImage: folder.skillIDs.contains(skillID) ? "checkmark" : "folder")
+                    Label(SkillFolders.path(for: folder.id, in: folders), systemImage: folder.skillIDs.contains(skillID) ? "checkmark" : "folder")
                 }
             }
         } label: { Label("In Ordner verschieben", systemImage: "folder") }
@@ -195,7 +207,7 @@ struct SkillFoldersView: View {
                     } label: {
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(String(repeating: "› ", count: max(0, SkillFolders.depth(folder.id, in: folders) - 1)) + folder.name).font(.headline)
+                                Text(SkillFolders.path(for: folder.id, in: folders)).font(.headline)
                                 Text("\(folder.skillIDs.filter { id in skills.contains { $0.id == id } }.count) Skills").font(.subheadline).foregroundStyle(.secondary)
                             }
                         } icon: { Image(systemName: "folder.fill").foregroundStyle(.blue) }
@@ -241,7 +253,8 @@ struct SkillFoldersView: View {
     private func saveName() {
         let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty, cleaned.count <= 60 else { error = "Ordnername: 1–60 Zeichen."; return }
-        guard !folders.contains(where: { $0.id != editID && $0.name.localizedCaseInsensitiveCompare(cleaned) == .orderedSame }) else {
+        let parentID = folders.first { $0.id == editID }?.parentID
+        guard !folders.contains(where: { $0.id != editID && $0.parentID == parentID && $0.name.localizedCaseInsensitiveCompare(cleaned) == .orderedSame }) else {
             error = "Dieser Ordnername existiert bereits."; return
         }
         var next = folders

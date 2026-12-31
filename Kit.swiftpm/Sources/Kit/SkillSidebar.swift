@@ -32,6 +32,9 @@ struct SkillSidebarSection: View {
     var body: some View {
         Section {
             branches(parent: nil)
+            if tools.isEmpty && folders.isEmpty && !filtered {
+                Button("Ordner erstellen", systemImage: "folder.badge.plus") { startCreate(parent: nil) }
+            }
             if !error.isEmpty { Text(error).font(.footnote).foregroundStyle(.secondary) }
         } header: {
             HStack {
@@ -67,7 +70,7 @@ struct SkillSidebarSection: View {
         SidebarBranch(
             parent: parent, folders: folders, tools: tools, rootOrder: rootOrder,
             collapsed: collapsed, query: search, selectionID: selectionID,
-            editing: editMode.isEditing,
+            editing: editMode.isEditing, searching: filtered,
             onOpen: onOpen, onCollapse: toggle, onMove: reorder, onDrop: drop,
             onMoveToRoot: { id in _ = move(id, into: nil) },
             onCreate: startCreate, onRename: startRename, onDelete: startDelete,
@@ -157,6 +160,7 @@ private struct SidebarBranch: View {
     let query: String
     let selectionID: String?
     let editing: Bool
+    let searching: Bool
     let onOpen: (LibraryItem) -> Void
     let onCollapse: (UUID) -> Void
     let onMove: (UUID?, IndexSet, Int) -> Void
@@ -192,46 +196,48 @@ private struct SidebarBranch: View {
         ForEach(ids, id: \.self) { id in
             if id.hasPrefix("folder:"), let uuid = UUID(uuidString: String(id.dropFirst(7))),
                let folder = folders.first(where: { $0.id == uuid }) {
-                DisclosureGroup(isExpanded: Binding(get: { filtered || !collapsed.contains(uuid) }, set: { _ in if !filtered { onCollapse(uuid) } })) {
+                DisclosureGroup(isExpanded: Binding(get: { searching || !collapsed.contains(uuid) }, set: { expanded in
+                    if !searching && expanded == collapsed.contains(uuid) { onCollapse(uuid) }
+                })) {
                     SidebarBranch(parent: uuid, folders: folders, tools: tools, rootOrder: rootOrder, collapsed: collapsed,
                                   query: folder.name.localizedStandardContains(query) && filtered ? "" : query,
-                                  selectionID: selectionID, editing: editing,
+                                  selectionID: selectionID, editing: editing, searching: searching,
                                   onOpen: onOpen, onCollapse: onCollapse, onMove: onMove, onDrop: onDrop,
                                   onMoveToRoot: onMoveToRoot, onCreate: onCreate, onRename: onRename, onDelete: onDelete, onEdit: onEdit)
                 } label: {
-                    SidebarDropLabel(nodeID: id, disabled: filtered || editing, onDrop: onDrop) {
+                    SidebarDropLabel(nodeID: id, disabled: searching || editing, onDrop: onDrop) {
                         Label(folder.name, systemImage: collapsed.contains(uuid) ? "folder" : "folder.fill")
                             .foregroundStyle(.primary)
                     }
                     .contextMenu {
                         Button("Umbenennen", systemImage: "pencil") { onRename(uuid) }
                         Button("Unterordner anlegen", systemImage: "folder.badge.plus") { onCreate(uuid) }
-                        if parent != nil { Button("Auf oberste Ebene verschieben", systemImage: "arrow.up.to.line") { onMoveToRoot(id) } }
+                        if parent != nil && !searching { Button("Auf oberste Ebene verschieben", systemImage: "arrow.up.to.line") { onMoveToRoot(id) } }
                         orderActions(id)
-                        Button("Reihenfolge bearbeiten", systemImage: "arrow.up.arrow.down") { onEdit() }
+                        if !searching { Button("Reihenfolge bearbeiten", systemImage: "arrow.up.arrow.down") { onEdit() } }
                         Button("Ordner löschen", systemImage: "trash", role: .destructive) { onDelete(uuid) }
                     }
                 }
             } else if let item = tools.first(where: { $0.id == id }) {
                 Button { onOpen(item) } label: {
-                    SidebarDropLabel(nodeID: id, disabled: filtered || editing, onDrop: onDrop) {
+                    SidebarDropLabel(nodeID: id, disabled: searching || editing, onDrop: onDrop) {
                         Label(item.name, systemImage: item.symbol)
                             .foregroundStyle(selectionID == item.id ? Color.accentColor : Color.primary)
                     }
                 }
                 .accessibilityAddTraits(selectionID == item.id ? .isSelected : [])
                 .contextMenu {
-                    if parent != nil { Button("Aus Ordner verschieben", systemImage: "arrow.up.to.line") { onMoveToRoot(id) } }
+                    if parent != nil && !searching { Button("Aus Ordner verschieben", systemImage: "arrow.up.to.line") { onMoveToRoot(id) } }
                     orderActions(id)
-                    Button("Reihenfolge bearbeiten", systemImage: "arrow.up.arrow.down") { onEdit() }
+                    if !searching { Button("Reihenfolge bearbeiten", systemImage: "arrow.up.arrow.down") { onEdit() } }
                 }
             }
         }
-        .onMove(perform: filtered ? nil : { offsets, index in onMove(parent, offsets, index) })
+        .onMove(perform: searching ? nil : { offsets, index in onMove(parent, offsets, index) })
     }
 
     @ViewBuilder private func orderActions(_ id: String) -> some View {
-        if !filtered, let index = ids.firstIndex(of: id) {
+        if !searching, let index = ids.firstIndex(of: id) {
             if index > 0 { Button("Nach oben", systemImage: "arrow.up") { onMove(parent, IndexSet(integer: index), index - 1) } }
             if index < ids.count - 1 { Button("Nach unten", systemImage: "arrow.down") { onMove(parent, IndexSet(integer: index), index + 2) } }
         }

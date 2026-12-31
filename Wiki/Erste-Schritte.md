@@ -8,6 +8,6 @@
 4. Prüfe deinen Skill und kontrolliere die Vorschau. Installiere erst dann.
 5. Der installierte Skill ist in Übersicht und Sidebar sichtbar. Favoriten und Verlauf verwenden dieselbe ID.
 
-Auf dem iPad filtert das Suchfeld in der Seitenleiste alle sichtbaren Werkzeuge. Auf dem iPhone steht die Suche im Werkzeugbereich. In Einstellungen können feste native Werkzeuge ausgeblendet und wiederhergestellt werden.
+Auf dem iPad filtert die native SwiftUI-Suche in der Seitenleiste die Werkzeuge. Die System-Toolbar kann sie unten platzieren; die tatsächliche Darstellung folgt der Fenstergröße und dem Betriebssystem. Auf dem iPhone steht die Suche im Werkzeugbereich. In Einstellungen können feste native Werkzeuge ausgeblendet und wiederhergestellt werden.
 
 [Weiter: Skills erstellen](Skills-erstellen.md)

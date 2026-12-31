@@ -132,3 +132,8 @@ Katalog-Commit d6df647e498b7bb63d8ca91aa0112655256084ea: statisches Review (5300
 - Sidebar-Ordner direkt mit nativen Kontextmenüs, DisclosureGroup, Drag-and-drop und EditMode organisierbar. Native Reihenfolge und Gruppierung sind getrennte Modi; Drag auf Skill gruppiert zwei Skills, Drag auf Ordner verschiebt Inhalt, Ordner auf Ordner verschachtelt bis fünf Ebenen. Zyklusverhinderung, lokale Reihenfolge, Klappzustand und alte Ordnerdaten beibehalten, Löschen verschiebt Inhalte eine Ebene nach oben.
 - Installationsabschluss: kein überflüssiger Fortschrittsbalken mehr; Ergebnis-Haken und Fertig-Taste bleiben. Fehleransicht hat Fehlergrund und Wiederholung ohne Balken.
 - Statisches Review erfolgreich; zusätzliche Swift-Datenmodelltests für Migrationsdaten, Gruppierung, verschachteltes Löschen, Zyklus und Reihenfolge. Gesten, native Suchposition und Layout müssen auf dem iPad tatsächlich bedient werden.
+
+### 1.4 – visuelles Wiki und Navigationsreview
+- Offline-Wiki mit originalen lokalen Illustrationen, auslaufenden Farbflächen, nativer Suche, großzügiger Typografie und kopierbaren Beispielen.
+- Kompakte Werkzeugnavigation auf NavigationStack umgestellt; Ordnerpfade disambiguieren, Suchzustand und Reihenfolge entkoppeln; ungültige Zielordner werden abgelehnt.
+- UX-Audit, Dokumentation und Gerätetestplan ergänzt. SDK-Build und Laufzeittests über CI; visuelle iPad-Prüfung bleibt offen.

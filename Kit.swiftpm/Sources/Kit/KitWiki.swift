@@ -6,6 +6,28 @@ private struct HelpArticle: Identifiable {
     let summary: String
     let sections: [HelpSection]
     var id: String { title }
+    var tint: Color {
+        switch icon {
+        case "sparkles": .blue
+        case "square.and.pencil": .indigo
+        case "square.and.arrow.down": .teal
+        case "folder": .orange
+        case "square.grid.3x3": .purple
+        case "slider.horizontal.3": .pink
+        default: .green
+        }
+    }
+    var companion: String {
+        switch icon {
+        case "sparkles": "checkmark.circle.fill"
+        case "square.and.pencil": "curlybraces"
+        case "square.and.arrow.down": "doc.badge.arrow.up"
+        case "folder": "square.stack.3d.up"
+        case "square.grid.3x3": "puzzlepiece.extension"
+        case "slider.horizontal.3": "speedometer"
+        default: "checkmark.shield"
+        }
+    }
 }
 private struct HelpSection: Identifiable {
     let title: String
@@ -16,6 +38,7 @@ private struct HelpSection: Identifiable {
 
 struct KitWikiView: View {
     @State private var search = ""
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private var results: [HelpArticle] {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return term.isEmpty ? Self.articles : Self.articles.filter {
@@ -23,42 +46,88 @@ struct KitWikiView: View {
         }
     }
 
+    private var searching: Bool { !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     var body: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 9) {
-                    Image(systemName: "book.closed.fill").font(.largeTitle).foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                    Text("Kit-Handbuch").font(.largeTitle.bold())
-                    Text("Alles über Installation, eigene Skills und deine Werkzeugkiste. Auch ohne Internet verfügbar.")
-                        .foregroundStyle(.secondary)
-                }.padding(.vertical, 12)
-            }
-            Section("Kapitel") {
-                ForEach(results) { article in
-                    NavigationLink { WikiArticleView(article: article) } label: {
-                        HStack(spacing: 13) {
-                            Image(systemName: article.icon).font(.title2).foregroundStyle(.tint)
-                                .frame(width: 42, height: 42)
-                                .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(article.title).font(.headline)
-                                Text(article.summary).font(.subheadline).foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                if searching {
+                    if results.isEmpty { ContentUnavailableView.search(text: search) }
+                    else { chapterList(results) }
+                } else {
+                    introduction
+                    if let first = results.first {
+                        NavigationLink { WikiArticleView(article: first) } label: {
+                            WikiFeatureCard(article: first, prominent: true)
+                        }.buttonStyle(.plain)
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Skills entdecken & erstellen").font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
+                        LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 150, maximum: 340), spacing: 14)], spacing: 14) {
+                            ForEach(Array(results.dropFirst().prefix(2))) { article in
+                                NavigationLink { WikiArticleView(article: article) } label: {
+                                    WikiFeatureCard(article: article, prominent: false)
+                                }.buttonStyle(.plain)
                             }
-                        }.padding(.vertical, 5)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Weitere Hilfethemen").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        chapterList(Array(results.dropFirst(3)))
                     }
                 }
-                if results.isEmpty { ContentUnavailableView.search(text: search) }
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 16)
+            .frame(maxWidth: 700)
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle("Hilfe & Wiki")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $search, prompt: "Handbuch durchsuchen")
+    }
+
+    private var introduction: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Deine Werkzeugkiste").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+            Text("Lerne Kit kennen, erstelle eigene Skills und organisiere alles an einem Ort.")
+                .font(.body).foregroundStyle(.secondary)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func chapterList(_ articles: [HelpArticle]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(articles) { article in
+                NavigationLink { WikiArticleView(article: article) } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: article.icon)
+                            .font(.title3.weight(.medium))
+                            .foregroundStyle(article.tint)
+                            .frame(width: 42, height: 42)
+                            .background(article.tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 13))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(article.title).font(.headline).foregroundStyle(.primary)
+                            Text(article.summary).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary).accessibilityHidden(true)
+                    }
+                    .padding(14).contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                if article.id != articles.last?.id { Divider().padding(.leading, 70) }
             }
         }
-        .navigationTitle("Hilfe & Wiki")
-        .searchable(text: $search, prompt: "Handbuch durchsuchen")
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
     }
 
     private static let articles: [HelpArticle] = [
         HelpArticle(title: "Erste Schritte", icon: "sparkles", summary: "Deine Werkzeugkiste kennenlernen", sections: [
             HelpSection(title: "Skill hinzufügen", text: "Öffne das Zahnrad → Skills verwalten → Skill hinzufügen. Wähle eine Quelle, prüfe die Definition und installiere sie. Der Skill erscheint dann in deiner Werkzeugübersicht."),
-            HelpSection(title: "Werkzeuge finden", text: "Auf dem iPad filtert die Suche in der Seitenleiste alle sichtbaren Werkzeuge. Auf kompakten Geräten befindet sich die Suche im Werkzeugbereich. Favoriten und Verlauf helfen dir beim Wiederfinden.")
+            HelpSection(title: "Werkzeuge finden", text: "Auf dem iPad suchst du mit der nativen Suchleiste in der Seitenleiste. Die Position passt sich an das aktuelle Fenster an. Auf kompakten Geräten befindet sich die Suche im Werkzeugbereich. Favoriten und Verlauf helfen dir beim Wiederfinden.")
         ]),
         HelpArticle(title: "Eigene Skills erstellen", icon: "square.and.pencil", summary: "Visueller Editor und JSON-Format", sections: [
             HelpSection(title: "Ohne Code", text: "Wähle „Eigenen Skill erstellen“, gib Name und Beschreibung an und füge Eingabefelder hinzu. Jeder Feldschlüssel kann in der Ausgabe mit doppelten geschweiften Klammern verwendet werden, etwa {{titel}}."),
@@ -82,8 +151,8 @@ struct KitWikiView: View {
             HelpSection(title: "Lokale Dateien", text: "Wähle in der Dateien-App eine oder mehrere JSON-Dateien. Die Prüfung zeigt fehlerhafte Definitionen und doppelte IDs an.")
         ]),
         HelpArticle(title: "Skill-Ordner", icon: "folder", summary: "Eigene Skills organisieren", sections: [
-            HelpSection(title: "Ordner erstellen", text: "Einstellungen → Skill-Ordner → Neuer Ordner. Öffne den Ordner und aktiviere die Skills, die dorthin gehören. Alternativ kannst du einen Skill über sein Menü verschieben."),
-            HelpSection(title: "Ordner verwalten", text: "Ordner können umbenannt oder gelöscht werden. Beim Löschen gehen die enthaltenen Skills nicht verloren. Jeder Skill kann einem Ordner zugeordnet sein.")
+            HelpSection(title: "Ordner erstellen", text: "Halte in der Seitenleiste einen Ordner gedrückt, um ihn umzubenennen oder einen Unterordner anzulegen. Ziehe einen Skill auf einen anderen Skill, um einen Ordner zu erzeugen, oder auf einen Ordner, um ihn zu verschieben. Über das Menü „Reihenfolge bearbeiten“ erscheinen die nativen Verschiebegriffe."),
+            HelpSection(title: "Ordner verwalten", text: "Ordner können bis zu fünf Ebenen verschachtelt und dauerhaft auf- oder zugeklappt werden. Ziehe einen Ordner auf einen anderen, um ihn dort abzulegen. Beim Löschen bleiben Skills erhalten; Inhalte rücken eine Ebene nach oben.")
         ]),
         HelpArticle(title: "100 Skills entdecken", icon: "square.grid.3x3", summary: "Der integrierte Offline-Katalog", sections: [
             HelpSection(title: "Katalog öffnen", text: "Einstellungen → Skill-Katalog. Zehn Kategorien mit je zehn installierbaren Workflows stehen bereit. Suche nach Namen oder Beschreibung; ein Skill öffnet die bekannte Prüfung und Installation."),
@@ -101,24 +170,117 @@ struct KitWikiView: View {
     ]
 }
 
+// Original, lightweight native illustration. System background fades naturally in both color schemes.
+private struct WikiArtwork: View {
+    let article: HelpArticle
+    let height: CGFloat
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [article.tint.opacity(0.30), article.tint.opacity(0.06), Color.clear],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Circle()
+                .fill(article.tint.opacity(0.13))
+                .frame(width: height * 1.65)
+                .offset(x: height * 0.58, y: -height * 0.54)
+                .blur(radius: 18)
+            RoundedRectangle(cornerRadius: 23)
+                .fill(.thinMaterial)
+                .frame(width: height * 0.66, height: height * 0.66)
+                .rotationEffect(.degrees(-11))
+                .offset(x: -height * 0.34, y: height * 0.03)
+                .overlay {
+                    Image(systemName: article.companion)
+                        .font(.system(size: height * 0.24, weight: .medium))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(article.tint.opacity(0.8))
+                        .rotationEffect(.degrees(-11))
+                        .offset(x: -height * 0.34, y: height * 0.03)
+                }
+            RoundedRectangle(cornerRadius: 26)
+                .fill(.regularMaterial)
+                .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(.white.opacity(0.24), lineWidth: 1) }
+                .frame(width: height * 0.72, height: height * 0.72)
+                .rotationEffect(.degrees(9))
+                .offset(x: height * 0.20, y: -height * 0.05)
+                .shadow(color: article.tint.opacity(0.13), radius: 16, y: 8)
+                .overlay {
+                    Image(systemName: article.icon)
+                        .font(.system(size: height * 0.33, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(article.tint)
+                        .rotationEffect(.degrees(9))
+                        .offset(x: height * 0.20, y: -height * 0.05)
+                }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .clipped()
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0),
+                                     .init(color: .black, location: 0.72),
+                                     .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+        .accessibilityHidden(true)
+    }
+}
+
+private struct WikiFeatureCard: View {
+    let article: HelpArticle
+    let prominent: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WikiArtwork(article: article, height: prominent ? 182 : 120)
+            VStack(alignment: .leading, spacing: 7) {
+                Text(article.title)
+                    .font(prominent ? .title2.bold() : .headline)
+                    .foregroundStyle(.primary)
+                Text(article.summary)
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                }.foregroundStyle(article.tint)
+                .accessibilityHidden(true)
+                .padding(.top, 5)
+            }
+            .padding(.horizontal, prominent ? 20 : 13)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .contentShape(RoundedRectangle(cornerRadius: 24))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 private struct WikiArticleView: View {
     let article: HelpArticle
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Text(article.summary).font(.title3).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 0) {
+                WikiArtwork(article: article, height: 200)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(article.title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                    Text(article.summary).font(.title3).foregroundStyle(.secondary)
+                }.padding(.bottom, 30)
                 ForEach(article.sections) { section in
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 13) {
                         Text(section.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                        Text(section.text).font(.body).textSelection(.enabled)
-                        if let code = section.code { CopyResult(value: code) }
+                        Text(section.text).font(.body).lineSpacing(5).textSelection(.enabled)
+                        if let code = section.code {
+                            CopyResult(value: code)
+                                .padding(16)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                        }
                     }
-                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+                    .padding(.bottom, 28)
+                    if section.id != article.sections.last?.id { Divider().padding(.bottom, 28) }
                 }
-            }.padding(20).frame(maxWidth: 680).frame(maxWidth: .infinity, alignment: .center)
+            }.padding(.horizontal, 24).padding(.bottom, 30).frame(maxWidth: 680).frame(maxWidth: .infinity)
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .navigationTitle(article.title)
+        .navigationTitle(article.title).navigationBarTitleDisplayMode(.inline)
     }
 }

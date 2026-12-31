@@ -42,7 +42,7 @@ Deutschsprachige, modulare Utility-App für iPad und iPhone – mit SwiftUI, Liq
 | Scanner | VisionKit-Kamera, Bilder, lokale Vision-Texterkennung, PDF oder TXT |
 | Skills | Lokale JSON-Datei oder GitHub-Link, Prüfung, Installation, Ausführung, Vorlagen und visueller Editor |
 
-## Verwaltung (Version 1.3)
+## Verwaltung (Version 1.4)
 
 Ein Zahnrad oben rechts öffnet die Einstellungen. Unter „Skills verwalten“ kannst du Skills importieren, aus Vorlagen oder visuell erstellen, bearbeiten und löschen. Der große Einstieg „Skill hinzufügen“ führt zur Quellenauswahl. Die Installation bleibt in einem Fenster: Bearbeiten → Prüfen → Installieren → Ergebnis. Öffentliche GitHub-Ordner und mehrere lokale Dateien (maximal 30) werden einzeln geprüft und können gesammelt installiert werden. Neue optionale Vorlagen: Rabattrechner, Rechnung teilen (inklusive Trinkgeld) und Markdown-Checkliste. Eigene Skills erscheinen unmittelbar in der Seitenleiste, Übersicht und Suche; Favoriten und Verlauf unterstützen sie ebenfalls. Unter „Integrierte Werkzeuge“ kannst du fest eingebauten Swift-Code nicht löschen, aber die Werkzeuge ausblenden und wiederherstellen. Die lokale Nutzungsstatistik zählt Öffnungen seit Version 1.1 und kann zurückgesetzt werden. Sie speichert keine Eingabe- oder Ergebniswerte.
 
@@ -93,3 +93,7 @@ Absichtliche Netzwerkfunktionen: der bestätigte GitHub-Import (einzelne JSON-Da
 - Drag & Drop, eigene Tastaturkürzel und benutzerdefinierte Übergangsillustrationen aus früheren Designideen sind nicht separat implementiert. Die Plattform liefert übliches Navigations- und Eingabeverhalten.
 
 Siehe SKILLS.md für Erweiterungen und TESTPLAN.md für Gerätetests.
+
+## Native Bedienung (1.4)
+
+Systemsuche mit nativer Toolbar-Platzierung, verschachtelte Sidebar-Ordner mit Drag & Drop und Kontextmenüs, native Navigation in kompakten Fenstern, neu gestaltetes Offline-Wiki und vereinfachter Installationsabschluss. Details: [UX-Review](UX-REVIEW.md) und [Gerätetestplan](TESTPLAN.md).
