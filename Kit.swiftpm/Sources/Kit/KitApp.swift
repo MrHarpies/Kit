@@ -10,7 +10,7 @@ struct KitApp: App {
 }
 
 enum Tool: String, CaseIterable, Identifiable {
-    case calendar, qr, contact, pdf, image, metadata, text, password, color, units, developer, archive, time, scanner, skills
+    case calendar, qr, contact, pdf, image, metadata, text, password, color, units, developer, archive, time, scanner
     var id: String { rawValue }
     var name: String {
         switch self {
@@ -28,7 +28,6 @@ enum Tool: String, CaseIterable, Identifiable {
         case .archive: "ZIP-Archiv"
         case .time: "Datum & Zeit"
         case .scanner: "Scanner & OCR"
-        case .skills: "Skills"
         }
     }
     var subtitle: String {
@@ -47,7 +46,6 @@ enum Tool: String, CaseIterable, Identifiable {
         case .archive: "Dateien lokal bündeln"
         case .time: "Zeitstempel, Zeitzonen und Differenzen"
         case .scanner: "Dokumente und Text erfassen"
-        case .skills: "Neue lokale Werkzeuge hinzufügen"
         }
     }
     var symbol: String {
@@ -66,7 +64,6 @@ enum Tool: String, CaseIterable, Identifiable {
         case .archive: "archivebox"
         case .time: "clock"
         case .scanner: "document.viewfinder"
-        case .skills: "puzzlepiece.extension"
         }
     }
     var tint: Color {
@@ -78,7 +75,6 @@ enum Tool: String, CaseIterable, Identifiable {
         case .units, .archive: .orange
         case .developer: .indigo
         case .metadata, .scanner: .teal
-        case .skills: .indigo
         }
     }
     var category: String {
@@ -86,7 +82,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .calendar, .time: "Datum & Zeit"
         case .contact, .pdf, .archive, .scanner: "Dokumente & Dateien"
         case .image, .metadata, .qr, .color: "Bilder & Gestaltung"
-        case .text, .developer, .units, .password, .skills: "Text & Berechnungen"
+        case .text, .developer, .units, .password: "Text & Berechnungen"
         }
     }
 }
@@ -99,120 +95,213 @@ enum Destination: String, CaseIterable, Identifiable {
     }
 }
 
+// A stable identifier also lets existing favorites/history migrate untouched.
+enum LibraryItem: Identifiable, Equatable {
+    case native(Tool)
+    case custom(SkillSpec)
+
+    var id: String {
+        switch self {
+        case .native(let tool): tool.rawValue
+        case .custom(let skill): "skill:" + skill.id
+        }
+    }
+    static func == (lhs: LibraryItem, rhs: LibraryItem) -> Bool { lhs.id == rhs.id }
+    var name: String {
+        switch self { case .native(let tool): tool.name; case .custom(let skill): skill.title }
+    }
+    var subtitle: String {
+        switch self { case .native(let tool): tool.subtitle; case .custom(let skill): skill.summary }
+    }
+    var symbol: String {
+        switch self { case .native(let tool): tool.symbol; case .custom(let skill): skill.symbol }
+    }
+    var tint: Color {
+        switch self { case .native(let tool): tool.tint; case .custom: .indigo }
+    }
+    var category: String {
+        switch self { case .native(let tool): tool.category; case .custom: "Eigene Skills" }
+    }
+}
+
 struct KitRoot: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("kit.favorites") private var favoriteIDs = "calendar,qr,pdf,color"
     @AppStorage("kit.history") private var historyIDs = ""
+    @AppStorage("kit.skills.v1") private var storedSkills = Data()
+    @AppStorage("kit.hiddenTools.v1") private var hiddenTools = ""
+    @AppStorage("kit.usage.v1") private var usageData = Data()
     @State private var destination: Destination = .overview
-    @State private var selection: Tool?
-    @State private var presentedTool: Tool?
+    @State private var selectionID: String?
+    @State private var presentedItem: LibraryItem?
     @State private var search = ""
     @State private var settings = false
-    var favorites: [Tool] { favoriteIDs.split(separator: ",").compactMap { Tool(rawValue: String($0)) } }
-    var history: [Tool] { historyIDs.split(separator: ",").compactMap { Tool(rawValue: String($0)) } }
 
-    func visit(_ tool: Tool) {
-        historyIDs = ([tool] + history.filter { $0 != tool }).prefix(14).map(\.rawValue).joined(separator: ",")
+    private var nativeTools: [LibraryItem] {
+        let hidden = Set(hiddenTools.split(separator: ",").map(String.init))
+        return Tool.allCases.filter { !hidden.contains($0.rawValue) }.map(LibraryItem.native)
     }
-    func toggle(_ tool: Tool) {
-        let next = favorites.contains(tool) ? favorites.filter { $0 != tool } : favorites + [tool]
-        withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.76)) { favoriteIDs = next.map(\.rawValue).joined(separator: ",") }
+    private var customTools: [LibraryItem] {
+        SkillStorage.decode(storedSkills).map(LibraryItem.custom)
     }
+    private var allTools: [LibraryItem] { nativeTools + customTools }
+    private func items(for ids: String) -> [LibraryItem] {
+        ids.split(separator: ",").compactMap { id in allTools.first { $0.id == String(id) } }
+    }
+    private var favorites: [LibraryItem] { items(for: favoriteIDs) }
+    private var history: [LibraryItem] { items(for: historyIDs) }
+
+    private func visit(_ item: LibraryItem) {
+        let previous = historyIDs.split(separator: ",").map(String.init).filter { $0 != item.id }
+        historyIDs = ([item.id] + previous).prefix(40).joined(separator: ",")
+        usageData = UsageLedger.record(item: item, in: usageData)
+    }
+
+    private func toggle(_ item: LibraryItem) {
+        var ids = favoriteIDs.split(separator: ",").map(String.init)
+        if ids.contains(item.id) { ids.removeAll { $0 == item.id } }
+        else { ids.append(item.id) }
+        favoriteIDs = ids.joined(separator: ",")
+    }
+
+    private func open(_ item: LibraryItem) {
+        if sizeClass == .regular {
+            if selectionID != item.id { visit(item) }
+            selectionID = item.id
+        } else {
+            visit(item)
+            presentedItem = item
+        }
+    }
+
     var body: some View {
         Group {
-            if sizeClass == .regular {
-                NavigationSplitView {
-                    List {
-                        Section {
-                            ForEach(Destination.allCases) { item in
-                                Button { destination = item; selection = nil } label: {
-                                    Label(item.rawValue, systemImage: item.icon)
-                                        .foregroundStyle(destination == item && selection == nil ? Color.accentColor : Color.primary)
-                                }
-                            }
-                        }
-                        Section("Werkzeuge") {
-                            ForEach(Tool.allCases) { tool in
-                                Button { selection = tool; visit(tool) } label: {
-                                    Label(tool.name, systemImage: tool.symbol)
-                                        .foregroundStyle(selection == tool ? Color.accentColor : Color.primary)
-                                }
-                            }
-                        }
-                    }
-                    .listStyle(.sidebar)
-                    .navigationTitle("Kit")
-                    .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 340)
-                    .toolbar { ToolbarItem(placement: .bottomBar) { Button("Einstellungen", systemImage: "gearshape") { settings = true } } }
-                } detail: {
-                    NavigationStack {
-                        if let tool = selection {
-                            detail(tool)
-                        } else {
-                            library(destination) { tool in selection = tool; visit(tool) }
-                        }
-                    }
-                }
-            } else {
-                TabView(selection: $destination) {
-                    ForEach(Destination.allCases) { item in
-                        NavigationStack {
-                            library(item) { tool in visit(tool); presentedTool = tool }
-                        }
-                        .tabItem { Label(item.rawValue, systemImage: item.icon) }
-                        .tag(item)
-                    }
-                }
-            }
+            if sizeClass == .regular { splitView }
+            else { compactView }
         }
-        .sheet(item: $presentedTool) { tool in
-            NavigationStack { detail(tool).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fertig") { presentedTool = nil } } } }
+        .sheet(item: $presentedItem) { item in
+            NavigationStack {
+                detail(item, showSettings: false)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Fertig") { presentedItem = nil }
+                        }
+                    }
+            }
         }
         .sheet(isPresented: $settings) {
             NavigationStack {
-                Form {
-                    Section("Datenschutz") {
-                        Label("Verarbeitung auf diesem Gerät", systemImage: "iphone")
-                        Text("Kit speichert Favoriten, den Werkzeugverlauf und installierte Skills lokal. Nur beim ausdrücklich gestarteten GitHub-Import wird eine Netzwerkverbindung aufgebaut. Exporte liegen temporär bereit.").font(.footnote).foregroundStyle(.secondary)
+                KitSettingsView(
+                    storedSkills: $storedSkills, hiddenTools: $hiddenTools,
+                    usageData: $usageData, historyIDs: $historyIDs,
+                    favoriteIDs: $favoriteIDs
+                )
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Fertig") { settings = false }
                     }
-                    Section {
-                        Button("Verlauf löschen", role: .destructive) { historyIDs = "" }
-                        Button("Favoriten zurücksetzen") { favoriteIDs = "calendar,qr,pdf,color" }
-                    }
-                    Section("Über Kit") { LabeledContent("Version", value: "1.0") }
                 }
-                .navigationTitle("Einstellungen")
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { settings = false } } }
+            }
+        }
+        .onChange(of: allTools.map(\.id)) { _, ids in
+            if let selectionID, !ids.contains(selectionID) { self.selectionID = nil }
+        }
+    }
+
+    private var splitView: some View {
+        NavigationSplitView {
+            sidebar
+        } detail: {
+            NavigationStack {
+                if let selectionID, let item = allTools.first(where: { $0.id == selectionID }) {
+                    detail(item, showSettings: true)
+                } else {
+                    library(destination)
+                }
             }
         }
     }
-    @ViewBuilder func detail(_ tool: Tool) -> some View {
-        ToolScreen(tool: tool)
-            .id(tool)
-            .navigationTitle(tool.name)
+
+    private var sidebar: some View {
+        List {
+            Section {
+                ForEach(Destination.allCases) { item in
+                    Button { destination = item; selectionID = nil } label: {
+                        Label(item.rawValue, systemImage: item.icon)
+                            .foregroundStyle(destination == item && selectionID == nil ? Color.accentColor : Color.primary)
+                    }
+                    .accessibilityAddTraits(destination == item && selectionID == nil ? .isSelected : [])
+                }
+            }
+            if !customTools.isEmpty {
+                Section("Eigene Skills") {
+                    ForEach(customTools) { item in sidebarRow(item) }
+                }
+            }
+            Section("Werkzeuge") {
+                ForEach(nativeTools) { item in sidebarRow(item) }
+            }
+        }
+        .listStyle(.sidebar)
+        .navigationTitle("Kit")
+        .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 340)
+    }
+
+    private func sidebarRow(_ item: LibraryItem) -> some View {
+        Button { open(item) } label: {
+            Label(item.name, systemImage: item.symbol)
+                .foregroundStyle(selectionID == item.id ? Color.accentColor : Color.primary)
+        }
+        .accessibilityAddTraits(selectionID == item.id ? .isSelected : [])
+    }
+
+    private var compactView: some View {
+        TabView(selection: $destination) {
+            ForEach(Destination.allCases) { item in
+                NavigationStack { library(item) }
+                    .tabItem { Label(item.rawValue, systemImage: item.icon) }
+                    .tag(item)
+            }
+        }
+    }
+
+    @ViewBuilder private func toolContent(_ item: LibraryItem) -> some View {
+        switch item {
+        case .native(let tool): ToolScreen(tool: tool)
+        case .custom(let skill): SkillRunner(skill: skill)
+        }
+    }
+
+    private func detail(_ item: LibraryItem, showSettings: Bool) -> some View {
+        toolContent(item)
+            .id(item.id)
+            .navigationTitle(item.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button { toggle(tool) } label: {
-                        Image(systemName: favorites.contains(tool) ? "star.fill" : "star")
-                            .foregroundStyle(favorites.contains(tool) ? Color.orange : Color.primary)
-                            .symbolEffect(.bounce, value: reduceMotion ? false : favorites.contains(tool))
+                    Button { toggle(item) } label: {
+                        Image(systemName: favorites.contains(item) ? "star.fill" : "star")
+                            .foregroundStyle(favorites.contains(item) ? Color.orange : Color.primary)
                     }
-                    .accessibilityLabel(favorites.contains(tool) ? "Aus Favoriten entfernen" : "Als Favorit hinzufügen")
-                    .sensoryFeedback(.selection, trigger: favorites.contains(tool))
+                    .accessibilityLabel(favorites.contains(item) ? "Aus Favoriten entfernen" : "Als Favorit hinzufügen")
+                    .sensoryFeedback(.selection, trigger: favorites.contains(item))
+                }
+                if showSettings {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { settings = true } label: {
+                            Label("Einstellungen", systemImage: "gearshape")
+                        }
+                    }
                 }
             }
     }
-    func library(_ page: Destination, open: @escaping (Tool) -> Void) -> some View {
+
+    private func library(_ page: Destination) -> some View {
         KitLibraryView(
-            page: page,
-            favorites: favorites,
-            history: history,
-            search: $search,
-            onOpen: open,
-            onToggleFavorite: { tool in toggle(tool) },
-            onSettings: { settings = true }
+            page: page, allTools: allTools, favorites: favorites,
+            history: history, search: $search, onOpen: open,
+            onToggleFavorite: toggle, onSettings: { settings = true }
         )
     }
 }
@@ -223,21 +312,22 @@ struct KitRoot: View {
 /// independently, rather than inferring a single deeply nested ScrollView.
 private struct KitLibraryView: View {
     let page: Destination
-    let favorites: [Tool]
-    let history: [Tool]
+    let allTools: [LibraryItem]
+    let favorites: [LibraryItem]
+    let history: [LibraryItem]
     @Binding var search: String
-    let onOpen: (Tool) -> Void
-    let onToggleFavorite: (Tool) -> Void
+    let onOpen: (LibraryItem) -> Void
+    let onToggleFavorite: (LibraryItem) -> Void
     let onSettings: () -> Void
 
     private var query: String {
         search.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var displayedTools: [Tool] {
-        let source: [Tool]
+    private var displayedTools: [LibraryItem] {
+        let source: [LibraryItem]
         switch page {
-        case .overview: source = Tool.allCases
+        case .overview: source = allTools
         case .favorites: source = favorites
         case .history: source = history
         }
@@ -255,7 +345,7 @@ private struct KitLibraryView: View {
             return tools.isEmpty ? [] : [LibraryToolGroup(title: page.rawValue, tools: tools)]
         }
         let categories: [String] = [
-            "Datum & Zeit", "Dokumente & Dateien",
+            "Eigene Skills", "Datum & Zeit", "Dokumente & Dateien",
             "Bilder & Gestaltung", "Text & Berechnungen"
         ]
         return categories.compactMap { category in
@@ -278,7 +368,7 @@ private struct KitLibraryView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: onSettings) {
-                    Label("Einstellungen", systemImage: "ellipsis")
+                    Label("Einstellungen", systemImage: "gearshape")
                 }
             }
         }
@@ -307,7 +397,7 @@ private struct KitLibraryView: View {
 
 private struct LibraryToolGroup: Identifiable {
     let title: String
-    let tools: [Tool]
+    let tools: [LibraryItem]
     var id: String { title }
 }
 
@@ -327,9 +417,9 @@ private struct LibraryEmptyState: View {
 }
 
 private struct OverviewHighlights: View {
-    let recent: Tool?
-    let favorites: [Tool]
-    let onOpen: (Tool) -> Void
+    let recent: LibraryItem?
+    let favorites: [LibraryItem]
+    let onOpen: (LibraryItem) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
@@ -344,8 +434,8 @@ private struct OverviewHighlights: View {
 }
 
 private struct RecentToolCard: View {
-    let tool: Tool
-    let onOpen: (Tool) -> Void
+    let tool: LibraryItem
+    let onOpen: (LibraryItem) -> Void
 
     var body: some View {
         Button(action: { onOpen(tool) }) {
@@ -373,8 +463,8 @@ private struct RecentToolCard: View {
 }
 
 private struct FavoriteToolGrid: View {
-    let tools: [Tool]
-    let onOpen: (Tool) -> Void
+    let tools: [LibraryItem]
+    let onOpen: (LibraryItem) -> Void
 
     private let columns: [GridItem] = [
         GridItem(.adaptive(minimum: 106), spacing: 12)
@@ -393,8 +483,8 @@ private struct FavoriteToolGrid: View {
 }
 
 private struct FavoriteToolTile: View {
-    let tool: Tool
-    let onOpen: (Tool) -> Void
+    let tool: LibraryItem
+    let onOpen: (LibraryItem) -> Void
 
     var body: some View {
         Button(action: { onOpen(tool) }) {
@@ -414,9 +504,9 @@ private struct FavoriteToolTile: View {
 private struct LibraryToolSection: View {
     let group: LibraryToolGroup
     let showsHeading: Bool
-    let favorites: [Tool]
-    let onOpen: (Tool) -> Void
-    let onToggleFavorite: (Tool) -> Void
+    let favorites: [LibraryItem]
+    let onOpen: (LibraryItem) -> Void
+    let onToggleFavorite: (LibraryItem) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -447,10 +537,10 @@ private struct LibraryToolSection: View {
 }
 
 private struct LibraryToolRow: View {
-    let tool: Tool
+    let tool: LibraryItem
     let isFavorite: Bool
-    let onOpen: (Tool) -> Void
-    let onToggleFavorite: (Tool) -> Void
+    let onOpen: (LibraryItem) -> Void
+    let onToggleFavorite: (LibraryItem) -> Void
 
     var body: some View {
         Button(action: { onOpen(tool) }) {
@@ -483,25 +573,15 @@ private struct LibraryToolRow: View {
 }
 
 struct ToolGlyph: View {
-    let tool: Tool
+    let tool: LibraryItem
     var large = false
-    @Environment(\.accessibilityReduceMotion) var reduceMotion
-    @Environment(\.kitPressed) private var pressed
     var icon: some View {
         Image(systemName: tool.symbol)
             .font(.system(size: large ? 31 : 21, weight: .medium))
             .symbolRenderingMode(.hierarchical)
     }
-    @ViewBuilder var animatedIcon: some View {
-        switch tool {
-        case .calendar, .color, .password: icon.symbolEffect(.wiggle, value: reduceMotion ? false : pressed)
-        case .qr, .scanner: icon.symbolEffect(.pulse, value: reduceMotion ? false : pressed)
-        case .time, .units: icon.symbolEffect(.rotate, value: reduceMotion ? false : pressed)
-        default: icon.symbolEffect(.bounce, value: reduceMotion ? false : pressed)
-        }
-    }
     var body: some View {
-        animatedIcon
+        icon
             .foregroundStyle(tool.tint)
             .frame(width: large ? 70 : 42, height: large ? 70 : 42)
             .background(tool.tint.opacity(0.10), in: RoundedRectangle(cornerRadius: large ? 23 : 12))
@@ -542,7 +622,6 @@ struct ToolScreen: View {
         case .archive: ArchiveTool()
         case .time: TimeTool()
         case .scanner: ScannerTool()
-        case .skills: SkillsTool()
         }
     }
 }

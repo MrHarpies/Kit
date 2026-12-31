@@ -121,127 +121,222 @@ struct SkillSpec: Codable, Identifiable {
     }
 }
 
+// One shared data format; existing installations remain intact.
+enum SkillStorage {
+    static func checked(_ data: Data) throws -> [SkillSpec] {
+        if data.isEmpty { return [] }
+        return try JSONDecoder().decode([SkillSpec].self, from: data)
+    }
+    static func decode(_ data: Data) -> [SkillSpec] { (try? checked(data)) ?? [] }
+    static func install(_ skill: SkillSpec, in data: Data, editing originalID: String?) throws -> Data {
+        try skill.validate()
+        if let originalID, originalID != skill.id {
+            throw KitError.message("Beim Bearbeiten muss die Skill-ID unverändert bleiben.")
+        }
+        var skills = try checked(data)
+        if let index = skills.firstIndex(where: { $0.id == skill.id }) {
+            skills[index] = skill
+        } else {
+            guard skills.count < 100 else { throw KitError.message("Maximal 100 installierte Skills.") }
+            skills.append(skill)
+        }
+        let encoded = try JSONEncoder().encode(skills)
+        _ = try checked(encoded)
+        return encoded
+    }
+    static func removing(_ id: String, from data: Data) throws -> Data {
+        try JSONEncoder().encode(checked(data).filter { $0.id != id })
+    }
+}
+
+struct SkillInstallRequest: Identifiable {
+    let id = UUID()
+    var json = ""
+    var visual = false
+    var originalID: String? = nil
+}
+
 struct SkillsTool: View {
-    @AppStorage("kit.skills.v1") private var stored = Data()
+    @Binding var stored: Data
+    @AppStorage("kit.hiddenTemplates.v1") private var hiddenTemplates = ""
     @State private var url = ""
-    @State private var editor = ""
-    @State private var showEditor = false
-    @State private var showBuilder = false
-    @State private var pendingPreview: SkillSpec?
+    @State private var wizard: SkillInstallRequest?
     @State private var importer = false
-    @State private var preview: SkillSpec?
     @State private var error = ""
     @State private var loading = false
     @State private var templateFile: ExportItem?
-    var skills: [SkillSpec] { (try? JSONDecoder().decode([SkillSpec].self,from:stored)) ?? [] }
-    func save(_ list:[SkillSpec]) {
-        do { guard list.count <= 100 else { throw KitError.message("Maximal 100 installierte Skills.") }; stored = try JSONEncoder().encode(list) } catch { self.error = error.localizedDescription }
-    }
+    @State private var deletion: SkillSpec?
+    private var skills: [SkillSpec] { SkillStorage.decode(stored) }
+    private var hidden: Set<String> { Set(hiddenTemplates.split(separator: "|").map(String.init)) }
+    private var templates: [SkillTemplates.Template] { SkillTemplates.all.filter { !hidden.contains($0.name) } }
+
     var body: some View {
         List {
-            Section {
-                HStack(spacing:16) {
-                    Image(systemName:"puzzlepiece.extension").font(.system(size:42,weight:.medium)).symbolRenderingMode(.hierarchical).foregroundStyle(.indigo).frame(width:68,height:68).background(.indigo.opacity(0.10),in:RoundedRectangle(cornerRadius:22))
-                    VStack(alignment:.leading,spacing:4) { Text("Deine Werkzeugkiste wächst").font(.headline); Text("Installiere native Formulare aus JSON-Dateien. Keine ausführbaren Skripte.").font(.subheadline).foregroundStyle(.secondary) }
-                }
-            }
-            Section {
-                TextField("GitHub-Link zur JSON-Datei",text:$url).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                RunButton(title:"Link prüfen",symbol:"arrow.down.circle",disabled:url.isEmpty || loading) { Task { await fetch() } }
-                if loading { ProgressView("Skill laden …") }
-                Button("JSON-Datei importieren",systemImage:"folder") { importer = true }
-                Button("Skill ohne Code erstellen",systemImage:"square.and.pencil") { showBuilder = true }
-                Button("JSON-Editor",systemImage:"curlybraces") { editor = SkillTemplates.note; showEditor = true }
-                ErrorRow(message:error)
-            } header: { Text("Skill hinzufügen") } footer: { Text("Nur beim Link-Import wird GitHub kontaktiert. Installierte Skills arbeiten vollständig offline.") }
-            Section("Vorlagen") {
-                ForEach(SkillTemplates.all,id:\.name) { template in
-                    Button { editor = template.json; showEditor = true } label: {
-                        Label(template.name,systemImage:template.icon)
-                    }
-                    .contextMenu { Button("JSON-Vorlage exportieren",systemImage:"square.and.arrow.up") {
-                        do { templateFile = try ExportItem(Data(template.json.utf8),name:template.name+".json") } catch { self.error = error.localizedDescription }
-                    } }
-                }
-            }
-            ExportPanel(item:templateFile)
-            Section("Installiert") {
-                if skills.isEmpty { Text("Noch keine eigenen Skills").foregroundStyle(.secondary) }
-                ForEach(skills) { skill in
-                    NavigationLink { SkillRunner(skill:skill) } label: {
-                        HStack(spacing:12) {
-                            Image(systemName:skill.symbol).font(.title2).foregroundStyle(.indigo).frame(width:36)
-                            VStack(alignment:.leading) { Text(skill.title); Text(skill.summary).font(.caption).foregroundStyle(.secondary) }
-                        }
-                    }
-                    .contextMenu {
-                        Button("JSON ansehen & ändern",systemImage:"square.and.pencil") {
-                            let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
-                            if let data = try? encoder.encode(skill) { editor = String(decoding:data,as:UTF8.self); showEditor = true }
-                        }
-                    }
-                }
-                .onDelete { indexes in var next = skills; next.remove(atOffsets:indexes); save(next) }
-            }
+            installedSection
+            addSection
+            templatesSection
+            ExportPanel(item: templateFile)
         }
-        .sheet(isPresented:$showBuilder,onDismiss:{ if let pendingPreview { preview = pendingPreview; self.pendingPreview = nil } }) {
-            NativeSkillBuilder { spec in pendingPreview = spec; showBuilder = false }
+        .navigationTitle("Skills verwalten")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $wizard) { request in
+            SkillInstallWizard(stored: $stored, request: request)
         }
-        .sheet(isPresented:$showEditor,onDismiss:{ if let pendingPreview { preview = pendingPreview; self.pendingPreview = nil } }) {
-            NavigationStack {
-                Form {
-                    Section("JSON-Definition") { TextEditor(text:$editor).font(.system(.body,design:.monospaced)).frame(minHeight:340).autocorrectionDisabled().textInputAutocapitalization(.never) }
-                    Section { Text("Felder definieren die Eingaben, Schritte verarbeiten sie und das Ausgabe-Template setzt alles zusammen.").font(.footnote).foregroundStyle(.secondary) }
-                }
-                .navigationTitle("Skill erstellen").toolbar {
-                    ToolbarItem(placement:.cancellationAction) { Button("Abbrechen") { showEditor = false } }
-                    ToolbarItem(placement:.confirmationAction) { Button("Prüfen") { do { pendingPreview = try SkillSpec.parse(Data(editor.utf8)); error = ""; showEditor = false } catch { self.error = error.localizedDescription; showEditor = false } } }
-                }
-            }
+        .fileImporter(isPresented: $importer, allowedContentTypes: [.json]) { result in
+            do {
+                let data = try readLocal(try result.get(), max: 65536)
+                guard let json = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
+                wizard = SkillInstallRequest(json: json)
+                error = ""
+            } catch { self.error = error.localizedDescription }
         }
-        .sheet(item:$preview) { skill in
-            NavigationStack {
-                Form {
-                    Section { Label(skill.title,systemImage:skill.symbol).font(.title2.bold()); Text(skill.summary) }
-                    Section("Eingaben") { ForEach(skill.fields) { field in LabeledContent(field.label,value:field.type) } }
-                    Section("Ausgabe") { Text(skill.output).font(.system(.footnote,design:.monospaced)); if let filename = skill.filename { LabeledContent("Datei",value:filename) } }
-                    if skills.contains(where:{$0.id == skill.id}) { Section { Text("Ein Skill mit derselben ID wird ersetzt.").foregroundStyle(.orange) } }
-                }.navigationTitle("Installation prüfen").toolbar {
-                    ToolbarItem(placement:.cancellationAction) { Button("Abbrechen") { preview = nil } }
-                    ToolbarItem(placement:.confirmationAction) { Button("Installieren") { save(skills.filter{$0.id != skill.id}+[skill]); preview = nil } }
-                }
-            }
-        }
-        .fileImporter(isPresented:$importer,allowedContentTypes:[.json]) { result in
-            do { preview = try SkillSpec.parse(readLocal(try result.get(),max:65536)); error = "" } catch { self.error = error.localizedDescription }
+        .alert("Skill entfernen?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), presenting: deletion) { skill in
+            Button("Entfernen", role: .destructive) { remove(skill) }
+            Button("Abbrechen", role: .cancel) { deletion = nil }
+        } message: { skill in
+            Text("„\(skill.title)“ wird von diesem Gerät entfernt. Bereits exportierte Dateien bleiben erhalten.")
         }
     }
-    @MainActor func fetch() async {
+
+    private var installedSection: some View {
+        Section("Installiert") {
+            if skills.isEmpty {
+                ContentUnavailableView("Keine eigenen Skills", systemImage: "puzzlepiece.extension",
+                                       description: Text("Installierte Skills erscheinen direkt in deiner Werkzeugübersicht."))
+            }
+            ForEach(skills) { skill in
+                HStack(spacing: 12) {
+                    Image(systemName: skill.symbol)
+                        .font(.title2).foregroundStyle(.indigo).frame(width: 36)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(skill.title)
+                        Text(skill.summary).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Menu {
+                        Button("Bearbeiten", systemImage: "square.and.pencil") { edit(skill) }
+                        Button("Entfernen", systemImage: "trash", role: .destructive) { deletion = skill }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title3)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .accessibilityLabel("Aktionen für \(skill.title)")
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button(role: .destructive) { deletion = skill } label: { Label("Entfernen", systemImage: "trash") }
+                    Button { edit(skill) } label: { Label("Bearbeiten", systemImage: "square.and.pencil") }.tint(.indigo)
+                }
+            }
+        }
+    }
+
+    private var addSection: some View {
+        Section {
+            TextField("GitHub-Link zur JSON-Datei", text: $url)
+                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button("Link öffnen", systemImage: "arrow.down.circle") { Task { await fetch() } }
+                .disabled(url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || loading)
+            if loading { ProgressView("Skill laden …") }
+            Button("JSON-Datei importieren", systemImage: "folder") { importer = true }
+            Button("Skill ohne Code erstellen", systemImage: "square.and.pencil") { wizard = SkillInstallRequest(visual: true) }
+            Button("JSON-Editor", systemImage: "curlybraces") { wizard = SkillInstallRequest(json: SkillTemplates.note) }
+            ErrorRow(message: error)
+        } header: {
+            Text("Skill hinzufügen")
+        } footer: {
+            Text("Nur beim Link-Import wird GitHub kontaktiert. Installierte Skills arbeiten vollständig offline.")
+        }
+    }
+
+    private var templatesSection: some View {
+        Section("Vorlagen") {
+            if templates.isEmpty { Text("Keine sichtbaren Vorlagen").foregroundStyle(.secondary) }
+            ForEach(templates, id: \.name) { template in
+                HStack {
+                    Button { wizard = SkillInstallRequest(json: template.json) } label: {
+                        Label(template.name, systemImage: template.icon)
+                    }
+                    .buttonStyle(.borderless)
+                    Spacer()
+                    Menu {
+                        Button("Bearbeiten und installieren", systemImage: "square.and.pencil") {
+                            wizard = SkillInstallRequest(json: template.json)
+                        }
+                        Button("JSON-Vorlage exportieren", systemImage: "square.and.arrow.up") {
+                            do { templateFile = try ExportItem(Data(template.json.utf8), name: template.name + ".json") }
+                            catch { self.error = error.localizedDescription }
+                        }
+                        Button("Vorlage ausblenden", systemImage: "eye.slash", role: .destructive) {
+                            hiddenTemplates = hidden.union([template.name]).sorted().joined(separator: "|")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").font(.title3)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .accessibilityLabel("Aktionen für Vorlage \(template.name)")
+                }
+            }
+            if !hidden.isEmpty {
+                Button("Ausgeblendete Vorlagen wiederherstellen") { hiddenTemplates = "" }
+            }
+        }
+    }
+
+    private func edit(_ skill: SkillSpec) {
+        do {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            let json = String(decoding: try encoder.encode(skill), as: UTF8.self)
+            wizard = SkillInstallRequest(json: json, originalID: skill.id)
+        } catch { self.error = error.localizedDescription }
+    }
+
+    private func remove(_ skill: SkillSpec) {
+        do { stored = try SkillStorage.removing(skill.id, from: stored); error = "" }
+        catch { self.error = error.localizedDescription }
+        deletion = nil
+    }
+
+    @MainActor private func fetch() async {
         loading = true; error = ""
         defer { loading = false }
         do {
-            guard let url = URL(string:url.trimmingCharacters(in:.whitespacesAndNewlines)),url.scheme == "https",url.user == nil,url.password == nil,url.port == nil else { throw KitError.message("Nur HTTPS-GitHub-Links sind erlaubt.") }
+            guard let url = URL(string: url.trimmingCharacters(in: .whitespacesAndNewlines)),
+                  url.scheme == "https", url.user == nil, url.password == nil, url.port == nil
+            else { throw KitError.message("Nur HTTPS-GitHub-Links sind erlaubt.") }
             let raw: URL
             if url.host == "raw.githubusercontent.com" { raw = url }
             else if url.host == "github.com" {
-                let parts = url.pathComponents.filter{$0 != "/"}
-                guard parts.count >= 5,parts[2] == "blob" else { throw KitError.message("Kopiere den Link zu einer einzelnen GitHub-Datei.") }
-                var components = URLComponents(); components.scheme = "https"; components.host = "raw.githubusercontent.com"; components.path = "/" + ([parts[0],parts[1]]+Array(parts.dropFirst(3))).joined(separator:"/")
-                guard let converted = components.url else { throw KitError.message("Ungültiger GitHub-Link.") }; raw = converted
+                let parts = url.pathComponents.filter { $0 != "/" }
+                guard parts.count >= 5, parts[2] == "blob" else { throw KitError.message("Kopiere den Link zu einer einzelnen GitHub-Datei.") }
+                var components = URLComponents()
+                components.scheme = "https"; components.host = "raw.githubusercontent.com"
+                components.path = "/" + ([parts[0],parts[1]] + Array(parts.dropFirst(3))).joined(separator: "/")
+                guard let converted = components.url else { throw KitError.message("Ungültiger GitHub-Link.") }
+                raw = converted
             } else { throw KitError.message("Nur öffentliche GitHub-Dateien werden unterstützt.") }
             guard raw.pathExtension.lowercased() == "json" else { throw KitError.message("Der Link muss zu einer JSON-Datei führen.") }
             let config = URLSessionConfiguration.ephemeral
             config.httpShouldSetCookies = false; config.urlCache = nil; config.timeoutIntervalForRequest = 20
-            let session = URLSession(configuration:config,delegate:NoSkillRedirect(),delegateQueue:nil)
+            let session = URLSession(configuration: config, delegate: NoSkillRedirect(), delegateQueue: nil)
             defer { session.finishTasksAndInvalidate() }
-            let (bytes,response) = try await session.bytes(from:raw)
-            guard let http = response as? HTTPURLResponse,http.statusCode == 200,response.url?.host == "raw.githubusercontent.com" else { throw KitError.message("GitHub-Datei nicht verfügbar. Verwende einen öffentlichen Raw-Link.") }
+            let (bytes,response) = try await session.bytes(from: raw)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  response.url?.host == "raw.githubusercontent.com" else {
+                throw KitError.message("GitHub-Datei nicht verfügbar. Verwende einen öffentlichen Raw-Link.")
+            }
             var data = Data()
-            for try await byte in bytes { guard data.count < 65536 else { throw KitError.message("Skill-Datei zu groß.") }; data.append(byte) }
-            preview = try SkillSpec.parse(data)
+            for try await byte in bytes {
+                guard data.count < 65536 else { throw KitError.message("Skill-Datei zu groß.") }
+                data.append(byte)
+            }
+            guard let json = String(data: data, encoding: .utf8) else { throw KitError.message("Die Datei ist kein UTF-8-Text.") }
+            wizard = SkillInstallRequest(json: json)
         } catch { self.error = error.localizedDescription }
     }
 }
+
 final class NoSkillRedirect: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void) { completionHandler(nil) }
 }
@@ -331,67 +426,3 @@ enum SkillTemplates {
     static let all = [Template(name:"Notizexport",icon:"doc.text",json:note),Template(name:"Preisrechner",icon:"number",json:total),Template(name:"CSV-Kontakt",icon:"list.bullet",json:csv)]
 }
 
-struct NativeSkillBuilder: View {
-    struct FieldDraft: Identifiable {
-        let id = UUID()
-        var label = "Eingabe"
-        var type = "text"
-        var initial = ""
-        var options = "Option A, Option B"
-        var key = "feld1"
-    }
-    let complete: (SkillSpec) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var summary = ""
-    @State private var symbol = "sparkles"
-    @State private var fields = [FieldDraft()]
-    @State private var nextField = 2
-    @State private var output = ""
-    @State private var filename = "Ergebnis.txt"
-    @State private var error = ""
-    let icons = ["sparkles","doc.text","calendar","number","list.bullet","paintpalette","link","clock","textformat","checklist","puzzlepiece.extension"]
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Grundlagen") {
-                    HStack { Image(systemName:symbol).font(.largeTitle).symbolRenderingMode(.hierarchical).foregroundStyle(.indigo).frame(width:64,height:64).background(.indigo.opacity(0.1),in:RoundedRectangle(cornerRadius:20)); TextField("Name des Skills",text:$name).font(.title3.bold()) }
-                    TextField("Beschreibung",text:$summary,axis:.vertical)
-                    Picker("Symbol",selection:$symbol) { ForEach(icons,id:\.self) { Label($0,systemImage:$0).tag($0) } }
-                }
-                ForEach($fields) { $field in
-                    Section {
-                        TextField("Beschriftung",text:$field.label)
-                        Picker("Eingabetyp",selection:$field.type) {
-                            Text("Text").tag("text"); Text("Mehrzeiliger Text").tag("multiline"); Text("Zahl").tag("number"); Text("Schalter").tag("toggle"); Text("Auswahl").tag("choice"); Text("Datum").tag("date")
-                        }
-                        if field.type == "choice" { TextField("Optionen, durch Kommas getrennt",text:$field.options) }
-                        else if field.type != "date" && field.type != "toggle" { TextField("Startwert",text:$field.initial) }
-                        Button("In Ausgabe einfügen",systemImage:"plus.circle") { output += "{{\(field.key)}}" }
-                        Button("Feld entfernen",role:.destructive) { fields.removeAll{$0.id == field.id} }.disabled(fields.count <= 1)
-                    } header: { Text(field.label.isEmpty ? "Eingabefeld" : field.label) }
-                }
-                Section { Button("Eingabefeld hinzufügen",systemImage:"plus") { withAnimation(.spring()) { fields.append(FieldDraft(key:"feld\(nextField)")); nextField += 1 } }.disabled(fields.count >= 20) }
-                Section("Ausgabe") {
-                    TextEditor(text:$output).frame(minHeight:120).font(.system(.body,design:.monospaced)).accessibilityLabel("Ausgabevorlage")
-                    TextField("Dateiname mit Endung (optional)",text:$filename).textInputAutocapitalization(.never)
-                    Text("Nutze „In Ausgabe einfügen“, um automatisch die Inhalte eines Feldes zu übernehmen.").font(.footnote).foregroundStyle(.secondary)
-                }
-                ErrorRow(message:error)
-            }
-            .navigationTitle("Neuer Skill")
-            .toolbar {
-                ToolbarItem(placement:.cancellationAction) { Button("Abbrechen") { dismiss() } }
-                ToolbarItem(placement:.confirmationAction) { Button("Vorschau") { prepare() }.disabled(name.isEmpty || output.isEmpty) }
-            }
-        }
-    }
-    func prepare() {
-        let inputs = fields.map { field in
-            let choices = field.type == "choice" ? field.options.split(separator:",").map { $0.trimmingCharacters(in:.whitespacesAndNewlines) } : nil
-            return SkillField(id:field.key,label:field.label,type:field.type,initial:field.type == "choice" ? choices?.first : field.type == "toggle" ? "false" : field.initial,choices:choices)
-        }
-        let spec = SkillSpec(version:1,id:"skill_"+UUID().uuidString.replacingOccurrences(of:"-",with:"").lowercased(),title:name,summary:summary,icon:symbol,fields:inputs,steps:nil,output:output,filename:filename.isEmpty ? nil : filename)
-        do { try spec.validate(); complete(spec) } catch { self.error = error.localizedDescription }
-    }
-}

@@ -42,3 +42,10 @@ Die GitHub-Actions-Prüfung wurde gestartet. Ein erfolgreicher CI-Lauf ist kein 
 - Gemeldeter Fehler: SwiftUI-ScrollView der Werkzeugübersicht ist zu komplex für den Typechecker (Zeile 211 im früheren Stand).
 - Bibliothek, Highlights, Favoriten-Grid, Gruppen und Zeilen in getrennte View-Typen aufgeteilt; Filterung und Gruppierung explizit typisiert, Standardhintergrund als konkrete Systemfarbe festgelegt. Navigation, Favoriten, Suche und Design beibehalten.
 - Lokale statische Prüfung und git diff --check erfolgreich. Neuer optionaler iOS-Compiler-Workflow mit Apple-SDK (initial einmal automatisch, danach manuell). iOS-Compilercheck erfolgreich (GitHub Actions Run 52992715091, alle Swift-Quelldateien gegen iOS-26-Simulator-SDK typgeprüft); statische Prüfung ebenfalls erfolgreich (Run 52992715043). Fix-Commit 46098bcab55d7927a88b11bd80c8afea002e86a1. App-Playground-Paketbuild, Ausführung und visuelle Kontrolle auf dem iPad weiterhin offen.
+
+## 1.1 – Navigation, Skill-Lebenszyklus und Einstellungen
+
+- Screenshot-Review: überlagerndes Einstellungszahnrad aus der Sidebar entfernt. Gemeinsame Werkzeugidentität für native und installierte Skills; Auswahl über dieselbe adaptive Navigation, kein blockierendes Runner-Sheet auf dem iPad.
+- Skill-Verwaltung in Einstellungen; native Werkzeuge ein-/ausblendbar, JSON-Skills bearbeitbar/löschbar, Vorlagen ausblendbar. Eine Installationsansicht mit Validierung, Vorschau, Fortschritt, Ergebnis und Wiederholung ohne Verlust der Eingabe.
+- Lokale Statistik zählt Werkzeugaufrufe, nicht Eingaben/Ergebnisse.
+- Statisches Review: scripts/review.py erfolgreich; iOS-SDK-Quelltypprüfung per Actions bei Swift-Änderungen vorgesehen. UI-, Laufzeit- und Device-Tests bleiben offen.

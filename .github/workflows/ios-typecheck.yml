@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/ios-typecheck.yml'
+      - 'Kit.swiftpm/Sources/Kit/**'
+      - 'Kit.swiftpm/Package.swift'
 permissions:
   contents: read
 jobs:
